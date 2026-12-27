@@ -171,18 +171,27 @@ for local smoke tests only; any other value is ignored.
 - `window.open` popups to allowed hosts become a real window sharing the
   account's profile and proxy; navigating to muse.ai closes it and
   reloads the account.
-- Downloads go to the OS Downloads folder. Naming is layered
+- Downloads ask where to save by default. Naming is layered
   (`src-tauri/src/download.rs`): the engine-suggested filename (from
   the page's `download` attribute / `Content-Disposition`) when it is
   meaningful, else a meaningful URL/query filename, else a
-  placeholder that is renamed after completion by magic-byte
-  sniffing to `muse-<kind>-<timestamp>.<real extension>`. Never name
-  files after the last URL segment alone — Muse CDN URLs end in
-  `/download`, which produced `download.bin` for every image/video
-  (v0.1.5 field bug). Names are sanitized (no path escape, no
-  Windows reserved names) and de-duplicated without overwriting;
-  failed downloads delete their partial file; executables are never
-  sniff-renamed to `.exe`.
+  placeholder that is renamed after completion by magic-byte/text
+  sniffing to the real extension. Markdown is sniffed as text —
+  never left as `.bin` — and a Markdown heading/front-matter title
+  becomes the filename stem, so a prompt download carries the
+  prompt's own name. Never name files after the last URL segment
+  alone — Muse CDN URLs end in `/download`, which produced
+  `download.bin` for every image/video (v0.1.5 field bug). Names
+  are sanitized (no path escape, no Windows reserved names) and
+  de-duplicated without overwriting; failed downloads delete their
+  partial file; executables are never sniff-renamed to `.exe`.
+  Because the engine's download callback is synchronous and cannot
+  wait for a dialog, an ask-to-save download is finalised in a
+  staging folder first; the shell then shows a native Save As
+  dialog (real name prefilled, configured download folder as the
+  starting folder) and moves the parked file to the picked path.
+  Cancelling discards the staged file. Turning the setting off
+  restores direct downloads to the configured/Downloads folder.
 - Microphone/camera permissions (`src-tauri/src/media.rs`): decided
   per account+host+kind. The native handler is synchronous, so an
   unknown request is denied once while the shell prompts (Allow once

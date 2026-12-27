@@ -449,6 +449,7 @@ struct Snapshot {
     /// left one, so the UI can point at the file.
     startup_error_file: Option<String>,
     download_dir: Option<String>,
+    download_save_as: bool,
     notifications_enabled: bool,
     notification_sound: bool,
     sidebar_open: bool,
@@ -1049,6 +1050,7 @@ fn snapshot(app: &AppHandle) -> Snapshot {
         startup_error_file: diag::existing_startup_error(store.data_dir())
             .map(|p| p.to_string_lossy().to_string()),
         download_dir: store.state.download_dir.clone(),
+        download_save_as: store.state.download_save_as,
         notifications_enabled: store.state.notifications_enabled,
         notification_sound: store.state.notification_sound,
         sidebar_open: store.state.sidebar_open,
@@ -1378,6 +1380,18 @@ fn handle_permission_request(
     PermissionResponse::Deny
 }
 
+/// Staging folder for "ask where to save" downloads. The engine's
+/// download callback is synchronous, so it cannot wait for a
+/// native save dialog; the file lands here first, is finalised
+/// (real name + extension), and only then does the shell show
+/// the Save As dialog and move it to the picked path.
+fn download_staging_dir(app: &AppHandle) -> std::path::PathBuf {
+    app.path()
+        .app_cache_dir()
+        .unwrap_or_else(|_| std::env::temp_dir())
+        .join("download-staging")
+}
+
 /// One download policy for account views and sign-in popups alike.
 ///
 /// The engine proposes a destination whose filename comes from the
@@ -1386,6 +1400,9 @@ fn handle_permission_request(
 /// segment — Muse's CDN URLs end in `/download`, which used to turn
 /// every image and video into `download.bin`. On finish, the file is
 /// renamed to match its actual contents (see `download::finalize`).
+/// With "ask where to save" on (the default), the finished file is
+/// staged and the user picks its real destination + name in a
+/// native Save As dialog before anything lands in a user folder.
 fn handle_download_event(
     app: &AppHandle,
     event: DownloadEvent<'_>,
@@ -1393,11 +1410,27 @@ fn handle_download_event(
 ) -> bool {
     match event {
         DownloadEvent::Requested { url, destination } => {
-            let custom = {
+            let (custom, save_as) = {
                 let state = app.state::<AppState>();
                 let store = state.store.lock().unwrap();
-                store.state.download_dir.clone()
+                (
+                    store.state.download_dir.clone(),
+                    store.state.download_save_as,
+                )
             };
+            if save_as {
+                let dir = download_staging_dir(app);
+                if std::fs::create_dir_all(&dir).is_ok() {
+                    let suggested = destination
+                        .file_name()
+                        .and_then(|name| name.to_str())
+                        .map(str::to_string);
+                    *destination = download::destination(&dir, &url, suggested.as_deref());
+                    return true;
+                }
+                // Staging unavailable: fall through to the direct
+                // folder behaviour rather than losing the download.
+            }
             let custom_dir = custom.map(std::path::PathBuf::from);
             let custom_usable = custom_dir
                 .as_ref()
@@ -1429,6 +1462,29 @@ fn handle_download_event(
             match (success, path) {
                 (true, Some(path)) if path.is_file() => {
                     let final_path = download::finalize(&path);
+                    if final_path.starts_with(download_staging_dir(app)) {
+                        // Ask-where-to-save: park the finalised
+                        // file and let the shell run the native
+                        // Save As dialog. Activity/toast/notify
+                        // happen only after the user picks a real
+                        // destination (see `save_download_as`); a
+                        // cancel discards the staged file.
+                        let name = final_path
+                            .file_name()
+                            .map(|n| n.to_string_lossy().to_string())
+                            .unwrap_or_else(|| "download".to_string());
+                        let id = download::park_download(final_path);
+                        let _ = app.emit(
+                            "download-save-requested",
+                            serde_json::json!({
+                                "id": id,
+                                "name": name,
+                                "accountId": account_id,
+                            }),
+                        );
+                        toast(app, "Download finished — choose where to save it.");
+                        return true;
+                    }
                     // Activity detail is the extension only: file
                     // names can carry chat titles and stay out.
                     let extension = final_path
@@ -5619,6 +5675,106 @@ async fn write_room_saved_file(
     Ok(path.to_string_lossy().to_string())
 }
 
+/// Resolve one staged webview download through a native Save As
+/// dialog. The dialog is prefilled with the file's real (finalised)
+/// name and starts in the chosen download folder; the user may
+/// change both folder and name. A name typed without an extension
+/// gets the file's real extension back — a prompt must stay `.md`,
+/// never drift to `.bin`. Cancelling discards the staged file:
+/// nothing is saved anywhere. Returns the fresh snapshot, or
+/// `None` when the parked download had already expired.
+#[tauri::command]
+async fn save_download_as(
+    app: AppHandle,
+    id: String,
+    account_id: Option<String>,
+) -> Result<Option<Snapshot>, String> {
+    if *app.state::<AppState>().locked.lock().unwrap() {
+        return Err("Muse Deck is locked.".to_string());
+    }
+    let Some(staged) = download::parked_download(&id) else {
+        return Ok(None);
+    };
+    let filename = staged
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_else(|| "download".to_string());
+    let extension = staged
+        .extension()
+        .map(|e| e.to_string_lossy().to_string());
+    let initial_dir = {
+        let state = app.state::<AppState>();
+        let store = state.store.lock().unwrap();
+        store.state.download_dir.clone()
+    }
+    .map(std::path::PathBuf::from)
+    .filter(|dir| dir.is_dir())
+    .or_else(|| app.path().download_dir().ok());
+    let (tx, rx) = std::sync::mpsc::channel::<Option<std::path::PathBuf>>();
+    let mut builder = app
+        .dialog()
+        .file()
+        .set_title("Save download")
+        .set_file_name(&filename);
+    if let Some(dir) = initial_dir {
+        builder = builder.set_directory(dir);
+    }
+    if let Some(window) = app.get_window("main") {
+        builder = builder.set_parent(&window);
+    }
+    builder.save_file(move |file| {
+        let path = file.and_then(|f| f.into_path().ok());
+        let _ = tx.send(path);
+    });
+    let picked = tauri::async_runtime::spawn_blocking(move || rx.recv().unwrap_or(None))
+        .await
+        .map_err(|e| format!("Save dialog failed: {e}"))?;
+    let Some(mut target) = picked else {
+        download::discard_parked_download(&id);
+        toast(&app, "Download cancelled — the file was not saved.");
+        return Ok(Some(snapshot(&app)));
+    };
+    if target.extension().is_none() {
+        if let Some(ext) = extension.as_deref().filter(|e| !e.is_empty()) {
+            target.set_extension(ext);
+        }
+    }
+    let saved = download::move_parked_download(&id, &target)?;
+    let saved_extension = saved
+        .extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .filter(|e| {
+            !e.is_empty()
+                && e.len() <= 10
+                && e.chars().all(|c| c.is_ascii_alphanumeric())
+        })
+        .unwrap_or_default();
+    record_activity(&app, "download-done", account_id.as_deref(), &saved_extension);
+    emit_state(&app);
+    toast(&app, &format!("Downloaded to {}", saved.display()));
+    notify(
+        &app,
+        "Muse Deck — download finished",
+        &saved
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_else(|| "File".to_string()),
+    );
+    Ok(Some(snapshot(&app)))
+}
+
+#[tauri::command]
+async fn set_download_save_as(app: AppHandle, enabled: bool) -> Result<Snapshot, String> {
+    {
+        let state = app.state::<AppState>();
+        let mut store = state.store.lock().unwrap();
+        store.state.download_save_as = enabled;
+        store.save_state()?;
+    }
+    emit_state(&app);
+    Ok(snapshot(&app))
+}
+
 #[tauri::command]
 async fn set_download_dir(app: AppHandle, path: Option<String>) -> Result<Snapshot, String> {
     // Validate now, not at download time: an unusable folder used
@@ -8137,6 +8293,8 @@ pub fn run() {
             pick_download_dir,
             pick_room_save_path,
             write_room_saved_file,
+            save_download_as,
+            set_download_save_as,
             set_download_dir,
             set_notification_settings,
             send_notification,

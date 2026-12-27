@@ -39,8 +39,9 @@ A lightweight desktop app that:
 - Import many `.conf` profiles; rename/delete; strict parser; configs
   encrypted via OS keychain.
 - Auth popups in the account's own profile; external links to the system
-  browser; downloads to the Downloads folder; permissions denied by
-  default.
+  browser; downloads ask where to save (Save As dialog with the real
+  filename; a fixed-folder mode stays available in Settings);
+  permissions denied by default.
 - Dark/light/auto themes; plain-language English UI.
 - Installers via GitHub Releases (Windows NSIS/MSI, macOS DMG, Linux
   AppImage/DEB) with SHA256SUMS.

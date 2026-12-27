@@ -196,6 +196,7 @@ interface Snapshot {
   skippedUpdateVersion: string | null;
   startupErrorFile: string | null;
   downloadDir: string | null;
+  downloadSaveAs: boolean;
   notificationsEnabled: boolean;
   notificationSound: boolean;
   sidebarOpen: boolean;
@@ -1772,6 +1773,7 @@ function render(snap: Snapshot, force = false) {
   if (!snap.locked && wasLocked) flushPendingMedia();
 
   renderAltProfiles(snap);
+  setChecked("set-download-save-as", snap.downloadSaveAs);
   $("download-dir-note").textContent = snap.downloadDir ?? t("downloadFolderDefault");
   // Tour forces the sidebar open locally; a snapshot must not
   // slam it shut mid-tour (spotlight would point at nothing).
@@ -5510,6 +5512,18 @@ function wireEvents() {
     $(id).addEventListener("change", applyAppSettings);
   }
 
+  $("set-download-save-as").addEventListener("change", () => {
+    void serializeSettings(async () => {
+      try {
+        render(await invoke<Snapshot>("set_download_save_as", {
+          enabled: $<HTMLInputElement>("set-download-save-as").checked,
+        }));
+      } catch (error) {
+        fail(error);
+        if (snapshot) render(snapshot, true);
+      }
+    });
+  });
   busyClick("download-dir-pick", async () => {
     try {
       const path = await invoke<string | null>("pick_download_dir");
@@ -5869,6 +5883,39 @@ interface MediaPermissionRequest {
   accountName: string;
   host: string;
   kind: string;
+}
+
+interface DownloadSaveRequest {
+  id: string;
+  name: string;
+  accountId: string | null;
+}
+
+const downloadSaveInFlight = new Set<string>();
+let downloadSaveQueue: Promise<void> = Promise.resolve();
+
+/**
+ * A finished webview download was staged by the backend; run its
+ * native Save As dialog here. Dialogs are queued — two downloads
+ * finishing together must not stack two save dialogs — and each
+ * one-time id is handled exactly once.
+ */
+function handleDownloadSaveRequest(request: DownloadSaveRequest) {
+  if (downloadSaveInFlight.has(request.id)) return;
+  downloadSaveInFlight.add(request.id);
+  downloadSaveQueue = downloadSaveQueue.then(async () => {
+    try {
+      const snap = await invoke<Snapshot | null>("save_download_as", {
+        id: request.id,
+        accountId: request.accountId,
+      });
+      if (snap) render(snap);
+    } catch (error) {
+      fail(error);
+    } finally {
+      downloadSaveInFlight.delete(request.id);
+    }
+  });
 }
 
 /**
@@ -6618,6 +6665,9 @@ async function main() {
   );
   await listen<MediaPermissionRequest>("media-permission-request", (event) =>
     promptMediaPermission(event.payload),
+  );
+  await listen<DownloadSaveRequest>("download-save-requested", (event) =>
+    handleDownloadSaveRequest(event.payload),
   );
   await listen("notification-sound", () => {
     // Premium chime (harmonic partials, soft attack, ringing decay),

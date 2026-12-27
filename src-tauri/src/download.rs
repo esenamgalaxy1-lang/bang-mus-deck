@@ -10,9 +10,12 @@
 //!
 //! 1. The engine-suggested filename, when it means something.
 //! 2. A meaningful filename from the URL path or query.
-//! 3. After the download finishes, magic-byte sniffing fixes the
-//!    extension (and replaces a meaningless stem with
-//!    `muse-<kind>-<timestamp>`).
+//! 3. After the download finishes, magic-byte/text sniffing fixes
+//!    the extension (and replaces a meaningless stem with
+//!    `muse-<kind>-<timestamp>`). Markdown is recognised as text,
+//!    not left as `.bin`, and a Markdown heading/front-matter title
+//!    becomes the filename stem — a prompt download should carry
+//!    the prompt's own name, not the engine's placeholder.
 //!
 //! Account webviews have zero Tauri IPC by design, so the page cannot
 //! be asked for a filename directly; layer 1 is the engine doing that
@@ -68,8 +71,10 @@ pub fn finalize(path: &Path) -> PathBuf {
     let Some(current) = path.file_name().and_then(|n| n.to_str()) else {
         return path.to_path_buf();
     };
-    let kind = read_head(path).and_then(|head| sniff(&head));
-    let Some(new_name) = final_name(current, kind, &timestamp_now()) else {
+    let head = read_head(path);
+    let kind = head.as_deref().and_then(sniff);
+    let title = head.as_deref().and_then(markdown_title);
+    let Some(new_name) = final_name(current, kind, &timestamp_now(), title.as_deref()) else {
         return path.to_path_buf();
     };
     if new_name == current {
@@ -100,7 +105,12 @@ pub fn discard_partial(path: &Path) -> bool {
 }
 
 /// Decide the final filename, or `None` to keep the current one.
-fn final_name(current: &str, kind: Option<Kind>, timestamp: &str) -> Option<String> {
+fn final_name(
+    current: &str,
+    kind: Option<Kind>,
+    timestamp: &str,
+    markdown_title: Option<&str>,
+) -> Option<String> {
     let (stem, ext) = split_name(current);
     let stem_meaningful = meaningful(current).is_some();
     match kind {
@@ -108,6 +118,20 @@ fn final_name(current: &str, kind: Option<Kind>, timestamp: &str) -> Option<Stri
             let ext_ok = ext
                 .as_deref()
                 .is_some_and(|e| e == kind.ext || kind.aliases.contains(&e));
+            // A Markdown prompt's own heading/title outranks both
+            // the engine placeholder and a generic `prompt` stem:
+            // the user asked for the file to carry the prompt name.
+            if kind.ext == "md" {
+                if let Some(title_name) = markdown_title.and_then(meaningful) {
+                    let (title_stem, _) = split_name(&title_name);
+                    if !title_stem.is_empty() && (title_stem != stem || !ext_ok) {
+                        return Some(format!("{title_stem}.md"));
+                    }
+                    if ext_ok {
+                        return None;
+                    }
+                }
+            }
             if stem_meaningful && ext_ok {
                 return None;
             }
@@ -528,7 +552,145 @@ fn sniff(head: &[u8]) -> Option<Kind> {
             return Some(kind("json", "document", &[]));
         }
     }
+    // Markdown has no magic bytes, but Muse prompt downloads are
+    // Markdown text: without this they were "unknown" and landed
+    // as `.bin`. A heading/title or several Markdown markers are
+    // enough; other clean text is at least `.txt`, never `.bin`.
+    if let Some(kind) = markdown_kind(head) {
+        return Some(kind);
+    }
+    if is_plain_text(head) {
+        return Some(kind("txt", "document", &["text", "csv", "tsv", "log"]));
+    }
     None
+}
+
+/// Markdown detection from the text head: a title/heading, or a
+/// combination of ordinary Markdown markers. Deliberately simple
+/// line checks — no regex dependency for one file type.
+fn markdown_kind(head: &[u8]) -> Option<Kind> {
+    if head.contains(&0) {
+        return None;
+    }
+    if markdown_title(head).is_some() {
+        return Some(kind("md", "document", &["markdown", "mdown"]));
+    }
+    let text = String::from_utf8_lossy(head);
+    let mut score = 0u8;
+    let mut bold_pairs = 0u8;
+    for line in text.lines() {
+        let line = line.trim();
+        if line.starts_with("```") || line.starts_with("~~~") {
+            score = score.saturating_add(2);
+        }
+        if line.starts_with("> ") {
+            score = score.saturating_add(1);
+        }
+        if line.starts_with("- ") || line.starts_with("* ") || line.starts_with("+ ") {
+            score = score.saturating_add(1);
+        }
+        let digits = line.chars().take_while(|c| c.is_ascii_digit()).count();
+        if digits > 0 && line[digits..].starts_with(". ") {
+            score = score.saturating_add(1);
+        }
+        if line.contains("](") {
+            score = score.saturating_add(2);
+        }
+        if line.contains('|') && line.contains("---") {
+            score = score.saturating_add(2);
+        }
+        bold_pairs = bold_pairs.saturating_add(line.matches("**").count().min(2) as u8);
+    }
+    if bold_pairs >= 2 {
+        score = score.saturating_add(1);
+    }
+    (score >= 3).then(|| kind("md", "document", &["markdown", "mdown"]))
+}
+
+/// The display title of a Markdown document: front-matter
+/// `title:`, an ATX heading, or a short first line set off by a
+/// blank line. Returns the raw title; `meaningful` sanitises it
+/// before it ever becomes a filename.
+fn markdown_title(head: &[u8]) -> Option<String> {
+    if head.contains(&0) {
+        return None;
+    }
+    let text = String::from_utf8_lossy(head);
+    let text = text.trim_start_matches('\u{feff}');
+    let lines: Vec<&str> = text.lines().collect();
+    let first_idx = lines.iter().position(|line| !line.trim().is_empty())?;
+    let first = lines[first_idx].trim();
+    if first == "---" {
+        for line in lines.iter().skip(first_idx + 1).take(24) {
+            let line = line.trim();
+            if line == "---" {
+                break;
+            }
+            if let Some(value) = line.strip_prefix("title:") {
+                let value = value.trim().trim_matches(['"', '\'']).trim();
+                if !value.is_empty() {
+                    return Some(clean_markdown_title(value));
+                }
+            }
+            if let Some(title) = atx_heading(line) {
+                return Some(title);
+            }
+        }
+        return None;
+    }
+    if let Some(title) = atx_heading(first) {
+        return Some(title);
+    }
+    // A short first line followed by a blank line reads as the
+    // document's title block (how most generated prompt files
+    // start). A sentence-length first line is body text, not a
+    // title, and must not become a filename.
+    let next = lines.get(first_idx + 1).map(|line| line.trim());
+    if first.chars().count() <= 80
+        && !first.ends_with('.')
+        && !first.ends_with(':')
+        && next == Some("")
+    {
+        return Some(clean_markdown_title(first));
+    }
+    None
+}
+
+fn atx_heading(line: &str) -> Option<String> {
+    let hashes = line.chars().take_while(|c| *c == '#').count();
+    if hashes == 0 || hashes > 6 {
+        return None;
+    }
+    let rest = line[hashes..].strip_prefix(' ')?;
+    let title = rest.trim().trim_end_matches('#').trim();
+    (!title.is_empty()).then(|| clean_markdown_title(title))
+}
+
+fn clean_markdown_title(raw: &str) -> String {
+    let mut title = raw.trim().to_string();
+    // `[text](url)` keeps its text; emphasis/code markers are
+    // filename noise.
+    if title.starts_with('[') {
+        if let Some(end) = title.find("](") {
+            title = title[1..end].to_string();
+        }
+    }
+    title = title.replace("**", "").replace("__", "").replace('`', "");
+    title.trim().to_string()
+}
+
+/// Clean text with no NUL bytes and almost no control characters
+/// (tabs/newlines excepted). Already-sniffed binary formats never
+/// reach here; what is left and still not text stays unknown.
+fn is_plain_text(head: &[u8]) -> bool {
+    if head.is_empty() || head.contains(&0) {
+        return false;
+    }
+    let controls = head
+        .iter()
+        .filter(|b| b.is_ascii_control() && !matches!(b, b'\n' | b'\r' | b'\t' | 0x0c))
+        .count();
+    controls * 100 <= head.len() && !String::from_utf8_lossy(head).trim().is_empty()
 }
 
 /// `YYYYMMDD-HHMMSS` in UTC. UTC keeps this dependency-free; the name
@@ -642,6 +804,120 @@ pub fn write_parked_save(id: &str, data_b64: &str) -> Result<PathBuf, String> {
         }
     }
     Ok(path)
+}
+
+/// "Ask where to save" flow for webview downloads: the engine
+/// cannot wait for a native save dialog inside its synchronous
+/// download callback, so a finished download is first finalised
+/// in a staging folder, then parked here under a one-time id.
+/// Only the shell may resolve that id (through the native save
+/// dialog command); the frontend never receives the staged path.
+/// A cancelled dialog discards the staged file — choosing where
+/// a file lands includes choosing not to keep it.
+fn pending_downloads(
+) -> &'static std::sync::Mutex<std::collections::HashMap<String, (PathBuf, std::time::Instant)>> {
+    static PENDING: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashMap<String, (PathBuf, std::time::Instant)>>,
+    > = std::sync::OnceLock::new();
+    PENDING.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+}
+
+const PENDING_DOWNLOAD_TTL_SECS: u64 = 1800;
+
+pub fn park_download(path: PathBuf) -> String {
+    let id = uuid::Uuid::new_v4().to_string();
+    let mut map = pending_downloads().lock().unwrap();
+    let now = std::time::Instant::now();
+    // Expired or evicted staged files are deleted, never left as
+    // mystery downloads in the staging folder.
+    let stale: Vec<PathBuf> = map
+        .iter()
+        .filter(|(_, (_, at))| now.duration_since(*at).as_secs() >= PENDING_DOWNLOAD_TTL_SECS)
+        .map(|(_, (p, _))| p.clone())
+        .collect();
+    map.retain(|_, (_, at)| now.duration_since(*at).as_secs() < PENDING_DOWNLOAD_TTL_SECS);
+    for stale_path in stale {
+        let _ = std::fs::remove_file(stale_path);
+    }
+    while map.len() >= 32 {
+        if let Some(oldest) = map
+            .iter()
+            .min_by_key(|(_, (_, at))| *at)
+            .map(|(k, (p, _))| (k.clone(), p.clone()))
+        {
+            map.remove(&oldest.0);
+            let _ = std::fs::remove_file(oldest.1);
+        } else {
+            break;
+        }
+    }
+    map.insert(id.clone(), (path, now));
+    id
+}
+
+/// The staged path for `id`, or `None` when unknown/expired (an
+/// expired file is deleted rather than saved late).
+pub fn parked_download(id: &str) -> Option<PathBuf> {
+    let mut map = pending_downloads().lock().unwrap();
+    let (path, parked_at) = map.get(id)?.clone();
+    if parked_at.elapsed().as_secs() >= PENDING_DOWNLOAD_TTL_SECS {
+        map.remove(id);
+        let _ = std::fs::remove_file(&path);
+        return None;
+    }
+    Some(path)
+}
+
+/// Move a parked download to the path the user picked in the
+/// save dialog. Consumed only on success: a failed move keeps
+/// the staged file parked so the user can pick again.
+pub fn move_parked_download(id: &str, target: &Path) -> Result<PathBuf, String> {
+    let source = parked_download(id)
+        .ok_or_else(|| "That download choice expired. Download the file again.".to_string())?;
+    if !source.is_file() {
+        return Err("The downloaded file is gone. Download it again.".to_string());
+    }
+    let dir = target
+        .parent()
+        .ok_or_else(|| "That save location cannot be used.".to_string())?;
+    std::fs::create_dir_all(dir)
+        .map_err(|e| format!("Could not save the file there: {e}"))?;
+    if source != target {
+        move_file(&source, target)?;
+    }
+    pending_downloads().lock().unwrap().remove(id);
+    Ok(target.to_path_buf())
+}
+
+/// Cancel a parked download: delete the staged file.
+pub fn discard_parked_download(id: &str) -> bool {
+    let removed = pending_downloads().lock().unwrap().remove(id);
+    match removed {
+        Some((path, _)) => {
+            let _ = std::fs::remove_file(path);
+            true
+        }
+        None => false,
+    }
+}
+
+fn move_file(source: &Path, target: &Path) -> Result<(), String> {
+    if std::fs::rename(source, target).is_ok() {
+        return Ok(());
+    }
+    // Cross-volume moves cannot rename. If the target exists, the
+    // save dialog already asked about overwriting it, so replacing
+    // it here is the user's confirmed choice.
+    if target.is_file() {
+        let _ = std::fs::remove_file(target);
+        if std::fs::rename(source, target).is_ok() {
+            return Ok(());
+        }
+    }
+    std::fs::copy(source, target)
+        .map_err(|e| format!("Could not save the file there: {e}"))?;
+    std::fs::remove_file(source)
+        .map_err(|e| format!("Could not finish saving the file: {e}"))
 }
 
 #[cfg(test)]
@@ -769,7 +1045,17 @@ mod tests {
         assert_eq!(sniff(&[0x1A, 0x45, 0xDF, 0xA3]).map(|k| k.ext), Some("mkv"));
         // Executables are never renamed into something runnable.
         assert_eq!(sniff(b"MZ\x90\x00"), None);
-        assert_eq!(sniff(b"plain text"), None);
+        // Clean text is text — never an unknown `.bin`.
+        assert_eq!(sniff(b"plain text").map(|k| k.ext), Some("txt"));
+        assert_eq!(
+            sniff(b"# Judul Prompt\n\nBuat video tentang sawah.").map(|k| k.ext),
+            Some("md")
+        );
+        assert_eq!(
+            sniff(b"Instruksi:\n\n- **Penting:** baca dulu\n- Lihat [contoh](https://example.com)")
+                .map(|k| k.ext),
+            Some("md")
+        );
     }
 
     #[test]
@@ -777,23 +1063,44 @@ mod tests {
         let png = sniff(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]);
         // The reported bug: a real PNG called download.bin.
         assert_eq!(
-            final_name("download.bin", png, "20261218-074752").unwrap(),
+            final_name("download.bin", png, "20261218-074752", None).unwrap(),
             "muse-image-20261218-074752.png"
         );
         // Meaningful stem, wrong extension: keep stem, fix extension.
         assert_eq!(
-            final_name("holiday.jpg", png, "20261218-074752").unwrap(),
+            final_name("holiday.jpg", png, "20261218-074752", None).unwrap(),
             "holiday.png"
         );
         // Already right (including alias): keep.
-        assert_eq!(final_name("holiday.png", png, "20261218-074752"), None);
+        assert_eq!(final_name("holiday.png", png, "20261218-074752", None), None);
         let jpg = sniff(&[0xFF, 0xD8, 0xFF]);
-        assert_eq!(final_name("holiday.jpeg", jpg, "20261218-074752"), None);
+        assert_eq!(final_name("holiday.jpeg", jpg, "20261218-074752", None), None);
         // Unknown contents: meaningful names stay, generic ones get dated.
-        assert_eq!(final_name("notes.bin", None, "20261218-074752"), None);
+        assert_eq!(final_name("notes.bin", None, "20261218-074752", None), None);
         assert_eq!(
-            final_name("download.bin", None, "20261218-074752").unwrap(),
+            final_name("download.bin", None, "20261218-074752", None).unwrap(),
             "muse-download-20261218-074752.bin"
+        );
+        // The reported prompt bug: a Markdown file called
+        // download.bin takes the prompt's own title and `.md`.
+        let md = sniff(b"# Judul Prompt\n\nIsi prompt.");
+        assert_eq!(
+            final_name(
+                "download.bin",
+                md,
+                "20261218-074752",
+                Some("Judul Prompt")
+            )
+            .unwrap(),
+            "Judul Prompt.md"
+        );
+        assert_eq!(
+            final_name("prompt.bin", md, "20261218-074752", Some("Judul Prompt")).unwrap(),
+            "Judul Prompt.md"
+        );
+        assert_eq!(
+            final_name("Judul Prompt.md", md, "20261218-074752", Some("Judul Prompt")),
+            None
         );
     }
 
@@ -855,6 +1162,12 @@ mod tests {
             ("table.csv", b"a,b\n1,2\n", "csv"),
             ("artifact.html", b"<!doctype html><html></html>", "html"),
             ("download.bin", b"<!doctype html><html></html>", "html"),
+            (
+                "download.bin",
+                b"# Prompt Sawah Pagi\n\nBuat video Atthar memancing belut.",
+                "md",
+            ),
+            ("download.bin", b"teks biasa tanpa format khusus", "txt"),
         ];
         for (name, bytes, ext) in cases {
             let path = dir.join(name);
@@ -869,6 +1182,43 @@ mod tests {
             assert_eq!(std::fs::read(&renamed).unwrap(), *bytes);
             std::fs::remove_file(&renamed).unwrap();
         }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn finalize_names_markdown_from_its_title() {
+        let dir = std::env::temp_dir().join(format!("muse-deck-md-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("download.bin");
+        std::fs::write(&path, b"# Prompt Sawah Pagi\n\nBuat video Atthar.").unwrap();
+        let renamed = finalize(&path);
+        assert_eq!(renamed.file_name().unwrap(), "Prompt Sawah Pagi.md");
+        assert!(renamed.exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn parked_download_moves_once_and_discards() {
+        let dir = std::env::temp_dir().join(format!("muse-deck-parked-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let staged = dir.join("download.bin");
+        std::fs::write(&staged, b"isi prompt").unwrap();
+        let id = park_download(staged.clone());
+        let target = dir.join("pilihan").join("Prompt Saya.md");
+        let moved = move_parked_download(&id, &target).unwrap();
+        assert_eq!(moved, target);
+        assert_eq!(std::fs::read(&target).unwrap(), b"isi prompt");
+        assert!(!staged.exists());
+        // Consumed: the same id can never move or discard again.
+        assert!(move_parked_download(&id, &target).is_err());
+        assert!(!discard_parked_download(&id));
+
+        let staged2 = dir.join("lain.bin");
+        std::fs::write(&staged2, b"batal").unwrap();
+        let id2 = park_download(staged2.clone());
+        assert!(discard_parked_download(&id2));
+        assert!(!staged2.exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

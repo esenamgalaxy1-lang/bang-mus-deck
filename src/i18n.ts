@@ -751,6 +751,8 @@ const STRINGS: Record<string, { en: string; id: string }> = {
   warnStoredDefaults: { en: "A stored settings file was damaged or could not be read. It was backed up, and Bang Mus Deck started from defaults.", id: "File pengaturan tersimpan rusak atau tidak bisa dibaca. File itu sudah di-backup, dan Bang Mus Deck mulai dari pengaturan bawaan." },
   toastDownloaded: { en: "Downloaded: {name}", id: "Terunduh: {name}" },
   toastDownloadedPlain: { en: "Download finished.", id: "Unduhan selesai." },
+  toastDownloadChooseSave: { en: "Download finished — choose where to save it.", id: "Unduhan selesai — pilih mau disimpan di mana." },
+  toastDownloadCancelledNotSaved: { en: "Download cancelled — the file was not saved.", id: "Unduhan dibatalkan — file-nya tidak disimpan." },
   toastDownloadFolderFallback: { en: "Your chosen download folder is unavailable, so this file goes to the default Downloads folder.", id: "Folder unduhan pilihanmu tidak tersedia, jadi file ini masuk ke folder Downloads bawaan." },
   toastAccountAddedPageFailed: { en: "Account added, but its page could not open yet. Try opening it again in a moment.", id: "Akun ditambahkan, tapi halamannya belum bisa dibuka. Coba buka lagi sebentar lagi." },
   toastConfigNotFullTunnel: { en: "Note: this config does not route all traffic through the VPN.", id: "Catatan: config ini tidak mengalirkan semua trafik lewat VPN." },
@@ -1204,6 +1206,7 @@ const STRINGS: Record<string, { en: string; id: string }> = {
     en: "Stored cookie deleted from this device and this account.",
     id: "Cookie tersimpan dihapus dari perangkat ini dan akun ini.",
   },
+  downloadSaveAsLabel: { en: "Ask where to save each download (Save As dialog with the real file name)", id: "Tanya tempat menyimpan setiap unduhan (popup Simpan Sebagai dengan nama file asli)" },
   downloadFolder: { en: "Download folder", id: "Folder unduhan" },
   downloadFolderDefault: {
     en: "System Downloads folder",
@@ -2083,6 +2086,12 @@ export function plainBackendText(text: unknown): string {
   }
   if (/^your chosen download folder is unavailable/i.test(raw)) {
     return t("toastDownloadFolderFallback");
+  }
+  if (/^download finished — choose where to save it/i.test(raw)) {
+    return t("toastDownloadChooseSave");
+  }
+  if (/^download cancelled — the file was not saved/i.test(raw)) {
+    return t("toastDownloadCancelledNotSaved");
   }
   if (/^account added, but its page could not open/i.test(raw)) {
     return t("toastAccountAddedPageFailed");

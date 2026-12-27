@@ -213,8 +213,15 @@ pub struct State {
     #[serde(default)]
     pub skipped_update_version: Option<String>,
     /// Custom download folder; None = the OS Downloads folder.
+    /// With `download_save_as` on this is the folder the save
+    /// dialog starts in, not a silent destination.
     #[serde(default)]
     pub download_dir: Option<String>,
+    /// Ask where to save every webview download (native Save As
+    /// dialog with the real filename prefilled). On by default —
+    /// absent in older state files, which get the dialog too.
+    #[serde(default = "default_true")]
+    pub download_save_as: bool,
     /// System notifications for app events (route drop/reconnect,
     /// update available, download finished). Never chat content.
     #[serde(default = "default_true")]
@@ -503,6 +510,7 @@ impl Default for State {
             alt_profiles: Vec::new(),
             skipped_update_version: None,
             download_dir: None,
+            download_save_as: true,
             notifications_enabled: true,
             notification_sound: true,
             sidebar_open: true,
