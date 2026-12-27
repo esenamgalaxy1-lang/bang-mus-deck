@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bang Mus Deck</title>
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+<!-- Ultra-compact desktop shell (single density, no Comfortable
+     mode): 44px icon rail, 200px column whose panel switches
+     between Accounts / Internet route / Privacy / Settings, 36px
+     top bar, 22px status strip. The account page gets the rest.
+     Narrow windows: the column becomes a drawer over the page,
+     opened with the ☰ button; the rail stays put. -->
+<div id="app">
+  <div id="drawer-scrim" class="hidden" aria-hidden="true"></div>
+
+  <nav id="rail" data-i18n-aria="railLabel" aria-label="Panels">
+    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+    <button id="rail-accounts" class="rail-btn active" type="button" data-panel="accounts"
+      data-i18n-aria="accounts" data-i18n-title="accounts" aria-label="Accounts" title="Accounts">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.6.7 2.5 2.1 2.8 4.2"/></svg>
+    </button>
+    <button id="rail-route" class="rail-btn" type="button" data-panel="route"
+      data-i18n-aria="internetRoute" data-i18n-title="internetRoute" aria-label="Internet route" title="Internet route">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5s1.1-6.1 3.4-8.5z"/></svg>
+    </button>
+    <button id="rail-privacy" class="rail-btn" type="button" data-panel="privacy"
+      data-i18n-aria="privacyIsolation" data-i18n-title="privacyIsolation" aria-label="Privacy isolation" title="Privacy isolation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.2c0 4.6-3 7.7-7 9.2-4-1.5-7-4.6-7-9.2V6.1z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg>
+    </button>
+    <button id="rail-room" class="rail-btn" type="button" data-panel="room"
+      data-i18n-aria="roomPanel" data-i18n-title="roomPanel" aria-label="Room & broadcast" title="Room & broadcast">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+      <span id="room-badge" class="bell-badge hidden" aria-hidden="true">0</span>
+    </button>
+    <button id="rail-settings" class="rail-btn" type="button" data-panel="settings"
+      data-i18n-aria="appBackupLock" data-i18n-title="appBackupLock" aria-label="App, backup &amp; lock" title="App, backup &amp; lock">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+    </button>
+    <span class="rail-spacer" aria-hidden="true"></span>
+    <button id="announcement-open" class="rail-btn" type="button"
+      data-i18n-aria="announcementOpen" data-i18n-title="announcementOpen" aria-label="What's new in v0.5.0" title="What's new in v0.5.0">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4V6l-7 4H4z"/><path d="M17.5 9.5a4 4 0 0 1 0 5M7 14l1.2 5h2.3L9.4 14.4"/></svg>
+    </button>
+    <button id="decision-bell" class="rail-btn bell-btn" type="button"
+      data-i18n-aria="decisionInbox" data-i18n-title="decisionInbox" aria-label="Needs your decision" title="Needs your decision">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+      <span id="bell-badge" class="bell-badge hidden" aria-hidden="true">0</span>
+    </button>
+  </nav>
+
+  <header id="topbar">
+    <button id="drawer-toggle" class="icon-btn" type="button" aria-expanded="true" aria-controls="sidebar" data-i18n-aria="menuLabel" data-i18n-title="menuLabel" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="app-name">Bang Mus Deck</span>
+    <button id="ip-chip" class="ip-chip" data-i18n-title="ipChipTitle" title="Click to re-check the public IP">…</button>
+    <div class="nav-btns">
+      <button id="nav-back" class="icon-btn" data-i18n-aria="back" data-i18n-title="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="nav-forward" class="icon-btn" data-i18n-aria="forward" data-i18n-title="forward" aria-label="Forward" title="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="nav-home" class="icon-btn" data-i18n-aria="goHome" data-i18n-title="goHome" aria-label="Go to muse.ai" title="Go to muse.ai"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg></button>
+    </div>
+    <div id="url-pill" title="">muse.ai</div>
+    <div class="zoom-ctl" role="group" data-i18n-aria="pageZoom" aria-label="Page zoom">
+      <button id="zoom-out" class="icon-btn" data-i18n-aria="zoomOut" data-i18n-title="zoomOutTitle" aria-label="Zoom out" title="Zoom out (Ctrl+-)">−</button>
+      <button id="zoom-reset" class="zoom-label" data-i18n-title="zoomResetTitle" title="Reset zoom (Ctrl+0)">100%</button>
+      <button id="zoom-in" class="icon-btn" data-i18n-aria="zoomIn" data-i18n-title="zoomInTitle" aria-label="Zoom in" title="Zoom in (Ctrl++)">+</button>
+    </div>
+    <button id="topbar-search" class="icon-btn" type="button" data-i18n-aria="searchAccounts" data-i18n-title="searchAccounts" aria-label="Search accounts…" title="Search accounts…"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+    <button id="nav-reload" class="icon-btn" data-i18n-aria="reload" data-i18n-title="reload" aria-label="Reload" title="Reload"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+    <button id="topbar-settings" class="icon-btn" type="button" data-i18n-aria="appBackupLock" data-i18n-title="appBackupLock" aria-label="App, backup &amp; lock" title="App, backup &amp; lock"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
+  </header>
+
+  <aside id="sidebar">
+    <!-- Accounts panel -->
+    <section id="panel-accounts" class="panel accounts" data-i18n-aria="accounts" aria-label="Accounts">
+      <div class="panel-head">
+        <h2><span data-i18n="accounts">Accounts</span> <span id="account-count" class="account-count"></span></h2>
+        <button id="tidy-accounts" class="mini-icon-btn" type="button" data-i18n-aria="tidyAccounts" data-i18n-title="tidyAccounts" aria-label="Tidy up" title="Tidy up">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h9M5 18h6"/><path d="M16.5 15.5l2 2 3.5-3.5"/></svg>
+        </button>
+        <select id="account-sort" class="hub-sort" data-i18n-aria="sortLabel" aria-label="Sort accounts">
+          <option value="name" data-i18n="sortName">Name</option>
+          <option value="recent" data-i18n="sortRecent">Last active</option>
+          <option value="pinned" data-i18n="sortPinned">Pinned first</option>
+        </select>
+      </div>
+      <div class="switch-row no-vpn-row" id="no-vpn-row">
+        <label for="no-vpn-switch"><strong data-i18n="noVpnTitle">No VPN/proxy mode</strong><small id="no-vpn-sub" data-i18n="noVpnSub">Use your real connection. Muse opens right away.</small></label>
+        <button id="no-vpn-switch" class="switch no-vpn-switch" type="button" role="switch" aria-checked="false" data-i18n-aria="noVpnSwitchLabel" aria-label="Turn no VPN/proxy mode on or off"><span class="thumb"></span></button>
+      </div>
+      <input id="account-search" class="hub-search" type="search" autocomplete="off" spellcheck="false"
+        data-i18n-placeholder="searchAccounts" data-i18n-aria="searchAccounts"
+        placeholder="Search accounts, folders, projects, chats…" aria-label="Search accounts, folders, projects, chats…">
+      <div class="filter-chips" role="group" data-i18n-aria="accountFilterLabel" aria-label="Filter accounts">
+        <button class="filter-chip filter-seg" data-filter="all" type="button" data-i18n="filterAll">All</button>
+        <button class="filter-chip filter-seg" data-filter="on" type="button" data-i18n="filterOn">Active</button>
+        <button class="filter-chip filter-seg" data-filter="sleeping" type="button" data-i18n="filterSleeping">Sleep</button>
+        <button class="filter-chip filter-seg filter-chip-pin" data-filter="pinned" type="button"
+          data-i18n-aria="filterPinned" data-i18n-title="filterPinned" aria-label="Pinned" title="Pinned">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>
+        </button>
+      </div>
+      <div id="account-viewport" class="account-viewport">
+        <div id="account-spacer" class="account-spacer">
+          <ul id="account-list" class="account-list"></ul>
+        </div>
+        <nav id="az-rail" class="az-rail hidden" data-i18n-aria="azRailLabel" aria-label="Jump to letter"></nav>
+      </div>
+      <p id="account-empty" class="note hidden" data-i18n="noAccountsMatch">No accounts match.</p>
+      <div class="accounts-foot">
+        <p id="account-summary" class="account-summary" aria-live="polite"></p>
+        <p id="hub-shown" class="hub-shown hidden" aria-live="polite"></p>
+        <button id="add-account" class="btn btn-primary btn-block" type="button" data-i18n="addAccount">+ Add account</button>
+        <div class="organize-row">
+          <button id="add-folder" class="btn btn-secondary" type="button" data-i18n="addFolder">+ Folder</button>
+          <button id="add-project" class="btn btn-secondary" type="button" data-i18n="addProject">+ Project</button>
+        </div>
+        <button id="sleep-idle" class="btn btn-secondary btn-block" type="button" data-i18n="sleepIdle">Sleep idle accounts</button>
+        <div class="bulk-row">
+          <button id="bulk-sleep" class="bulk-link" type="button" data-i18n="bulkSleep">Sleep shown</button>
+          <span class="bulk-sep" aria-hidden="true">·</span>
+          <button id="bulk-wake" class="bulk-link" type="button" data-i18n="bulkWake">Wake shown</button>
+        </div>
+        <details id="activity-log" class="activity-log">
+          <summary><span data-i18n="activityLog">Activity</span> <span id="activity-count" class="activity-count"></span></summary>
+          <ul id="activity-list" class="activity-list"></ul>
+          <p id="activity-empty" class="note" data-i18n="activityEmpty">Nothing yet this session.</p>
+        </details>
+      </div>
+    </section>
+
+
+    <!-- Internet route panel -->
+    <section id="panel-route" class="panel hidden" data-i18n-aria="internetRoute" aria-label="Internet route">
+      <div class="panel-head">
+        <h2 data-i18n="internetRoute">Internet route</h2>
+        <span id="route-dot" class="dot dot-off" aria-hidden="true"></span>
+      </div>
+      <p id="route-status" class="route-status" data-i18n="loading">Loading…</p>
+      <p id="route-ip" class="route-ip"></p>
+      <p id="route-message" class="route-message"></p>
+
+      <div id="route-actions" class="row-gap hidden">
+        <button id="route-retry" class="btn btn-primary" data-i18n="tryAgain">Try again</button>
+        <button id="route-reimport" class="btn btn-primary hidden" data-i18n="reimportConf">Re-import .conf</button>
+        <button id="route-direct" class="btn btn-secondary" data-i18n="useDirect">Use Direct</button>
+      </div>
+
+      <div class="switch-row">
+        <label for="vpn-switch"><strong>VPN</strong><small data-i18n="vpnSub">One click. Every account's IP changes.</small></label>
+        <button id="vpn-switch" class="switch" role="switch" aria-checked="false" data-i18n-aria="vpnSwitchLabel" aria-label="Turn VPN on or off"><span class="thumb"></span></button>
+      </div>
+
+      <label class="field-label" for="profile-select" data-i18n="vpnProfile">VPN location / profile</label>
+      <select id="profile-select"></select>
+      <div class="row-gap">
+        <button id="import-profile" class="btn btn-secondary" data-i18n="importConf">Import .conf</button>
+        <button id="profile-help" class="btn btn-ghost" data-i18n="howToConf">How to get a .conf</button>
+      </div>
+      <ul id="profile-list" class="profile-list"></ul>
+
+      <details id="manual-box">
+        <summary data-i18n="manualProxy">Or use a manual proxy</summary>
+        <div class="manual-form">
+          <div class="segmented" role="group" data-i18n-aria="proxyType" aria-label="Proxy type">
+            <button id="manual-type-socks5" class="seg active" type="button">SOCKS5</button>
+            <button id="manual-type-http" class="seg" type="button">HTTP</button>
+          </div>
+          <label class="field-label" for="manual-host" data-i18n="host">Host</label>
+          <input id="manual-host" type="text" placeholder="e.g. 203.0.113.10" autocomplete="off" spellcheck="false">
+          <label class="field-label" for="manual-port" data-i18n="port">Port</label>
+          <input id="manual-port" type="number" min="1" max="65535" placeholder="1080">
+          <label class="field-label" for="manual-user" data-i18n="usernameIfAny">Username (if any)</label>
+          <input id="manual-user" type="text" autocomplete="off" spellcheck="false">
+          <label class="field-label" for="manual-pass" data-i18n="passwordIfAny">Password (if any)</label>
+          <input id="manual-pass" type="password" autocomplete="off" data-i18n-placeholder="passwordKeepSaved" placeholder="Leave empty to keep the saved one">
+          <p id="manual-password-note" class="note note-warn hidden" data-i18n="manualPasswordNote">The saved proxy password can no longer be decrypted (stored by an older version). Enter it again here and apply.</p>
+          <button id="manual-apply" class="btn btn-primary btn-block" data-i18n="useProxy">Use this proxy</button>
+          <p class="note" data-i18n="proxyNote">Proxy passwords are stored encrypted. Note: some system webviews ignore proxy authentication.</p>
+        </div>
+      </details>
+
+      <details id="alt-box">
+        <summary data-i18n="otherRoutes">Other route options</summary>
+        <p class="note" data-i18n="otherRoutesNote">Optional extras. The WireGuard VPN above stays the default — most people never need these. Same fail-closed protection applies.</p>
+
+        <label class="field-label" data-i18n="altLinkTitle">VLESS / VMess link</label>
+        <p class="note" data-i18n="altLinkNote">Paste a vless:// or vmess:// link from your own server or provider (TCP/WebSocket + TLS, REALITY, or no TLS). It is stored encrypted on this device only.</p>
+        <textarea id="alt-link" rows="3" spellcheck="false" autocomplete="off" data-i18n-placeholder="altLinkPlaceholder" placeholder="vless://… or vmess://…"></textarea>
+        <label class="field-label" for="alt-name" data-i18n="altNameOptional">Name (optional)</label>
+        <input id="alt-name" type="text" autocomplete="off" spellcheck="false">
+        <button id="alt-add" class="btn btn-primary btn-block" data-i18n="addLinkProfile">Add link profile</button>
+        <ul id="alt-list" class="profile-list"></ul>
+
+        <label class="field-label" data-i18n="sshTitle">SSH tunnel to your VPS</label>
+        <p class="note" data-i18n="sshNote">Route accounts through your own VPS over SSH. Login details are stored encrypted. The server's host key fingerprint is remembered on first connect; if it ever changes, the route is blocked with a warning.</p>
+        <label class="field-label" for="ssh-name" data-i18n="altNameOptional">Name (optional)</label>
+        <input id="ssh-name" type="text" autocomplete="off" spellcheck="false">
+        <label class="field-label" for="ssh-host" data-i18n="sshHost">VPS host</label>
+        <input id="ssh-host" type="text" placeholder="e.g. vps.example.com" autocomplete="off" spellcheck="false">
+        <label class="field-label" for="ssh-port" data-i18n="sshPort">SSH port</label>
+        <input id="ssh-port" type="number" min="1" max="65535" placeholder="22">
+        <label class="field-label" for="ssh-user" data-i18n="sshUsername">SSH username</label>
+        <input id="ssh-user" type="text" autocomplete="off" spellcheck="false">
+        <div class="segmented" role="group" data-i18n-aria="sshAuthMethod" aria-label="SSH sign-in method">
+          <button id="ssh-auth-password" class="seg active" type="button" data-i18n="sshAuthPassword">Password</button>
+          <button id="ssh-auth-key" class="seg" type="button" data-i18n="sshAuthKey">Key file</button>
+        </div>
+        <div id="ssh-password-box">
+          <label class="field-label" for="ssh-pass" data-i18n="sshPassword">SSH password</label>
+          <input id="ssh-pass" type="password" autocomplete="off">
+        </div>
+        <div id="ssh-key-box" class="hidden">
+          <div class="row-gap">
+            <button id="ssh-key-pick" class="btn btn-secondary" data-i18n="sshKeyPick">Choose private key file…</button>
+            <span id="ssh-key-state" class="note"></span>
+          </div>
+          <label class="field-label" for="ssh-key-pass" data-i18n="sshKeyPassphrase">Key passphrase (if any)</label>
+          <input id="ssh-key-pass" type="password" autocomplete="off">
+        </div>
+        <button id="ssh-add" class="btn btn-primary btn-block" data-i18n="addSshProfile">Add SSH profile</button>
+        <ul id="ssh-list" class="profile-list"></ul>
+      </details>
+      <p id="crypto-warning" class="note note-warn hidden" data-i18n="cryptoWarning">OS keychain encryption is unavailable on this device. VPN configs are stored unencrypted in the app data folder (file permissions restricted). Keep that folder private.</p>
+    </section>
+
+    <!-- Privacy panel -->
+    <section id="panel-privacy" class="panel privacy hidden" data-i18n-aria="privacyIsolation" aria-label="Privacy isolation">
+      <details id="privacy-box" open>
+        <summary><span data-i18n="privacyIsolation">Privacy isolation</span> <span id="privacy-summary" class="privacy-summary"></span></summary>
+        <p class="note" data-i18n="privacyNote">What account pages see as your timezone, language and location. Auto follows the VPN location, so the browser never contradicts the exit IP.</p>
+        <label class="field-label" for="iso-tz-mode" data-i18n="timezone">Timezone</label>
+        <select id="iso-tz-mode">
+          <option value="auto" data-i18n="autoFollowVpn">Auto — follow VPN location</option>
+          <option value="custom" data-i18n="custom">Custom…</option>
+          <option value="system" data-i18n="systemNoSpoof">System (no spoof)</option>
+        </select>
+        <select id="iso-tz-custom" class="hidden" data-i18n-aria="customTimezone" aria-label="Custom timezone"></select>
+        <label class="field-label" for="iso-lang-mode" data-i18n="pageLanguage">Language pages see</label>
+        <select id="iso-lang-mode">
+          <option value="auto" data-i18n="autoFollowVpn">Auto — follow VPN location</option>
+          <option value="custom" data-i18n="custom">Custom…</option>
+          <option value="system" data-i18n="systemNoSpoof">System (no spoof)</option>
+        </select>
+        <select id="iso-lang-custom" class="hidden" data-i18n-aria="customLanguage" aria-label="Custom language"></select>
+        <label class="field-label" for="iso-geo" data-i18n="geolocation">Location (geolocation)</label>
+        <select id="iso-geo">
+          <option value="block" data-i18n="geoBlock">Block — never share</option>
+          <option value="fake" data-i18n="geoFake">Fake — VPN city</option>
+          <option value="system" data-i18n="geoSystem">System — real location</option>
+        </select>
+        <label class="check-row" for="iso-webrtc">
+          <input id="iso-webrtc" type="checkbox" checked>
+          <span data-i18n="blockWebrtc">Block WebRTC (stops IP leaks around the route)</span>
+        </label>
+        <p class="note" id="iso-effective"></p>
+        <label class="field-label" data-i18n="micCamera">Microphone &amp; camera</label>
+        <p class="note" data-i18n="micCameraNote">Pages ask first: you choose Allow once, Always allow for the account, or Block. WebRTC stays blocked either way, so voice input cannot leak your IP around the route.</p>
+        <div id="media-permissions"></div>
+        <p class="note" data-i18n="accountTimezoneNote">Note: each Muse account also has its own timezone stored on Muse's servers. Change that in the account's Muse settings too — this app cannot change it for you.</p>
+      </details>
+    </section>
+
+    <!-- Settings panel -->
+    <section id="panel-settings" class="panel hidden" data-i18n-aria="appBackupLock" aria-label="App, backup &amp; lock">
+      <details id="app-box" open>
+        <summary data-i18n="appBackupLock">App, backup &amp; lock</summary>
+        <h3 class="panel-subhead" data-i18n="settingsAppearance">Appearance &amp; help</h3>
+        <label class="field-label" data-i18n="themeLabel">Theme</label>
+        <div class="segmented" role="group" data-i18n-aria="themeLabel" aria-label="Theme">
+          <button class="seg theme-seg" data-theme="auto" type="button" data-i18n="themeAuto">Auto</button>
+          <button class="seg theme-seg" data-theme="light" type="button" data-i18n="themeLight">Light</button>
+          <button class="seg theme-seg" data-theme="dark" type="button" data-i18n="themeDark">Dark</button>
+        </div>
+        <label class="field-label" for="set-ui-language" data-i18n="appLanguage">App language</label>
+        <select id="set-ui-language">
+          <option value="en">English</option>
+          <option value="id">Bahasa Indonesia</option>
+        </select>
+        <p class="note" data-i18n="appLanguageNote">Language of this app's menus. Separate from the language websites see (Privacy isolation).</p>
+        <p class="note" data-i18n="tourMenuNote">Replay the full tour, or just one part: Room/Supabase, Project, or weekly tokens.</p>
+        <div class="row-gap">
+          <button id="take-tour" class="btn btn-secondary" type="button" data-i18n="takeTour">Take the full tour</button>
+          <button id="take-tour-room" class="btn btn-secondary" type="button" data-i18n="takeTourRoom">Room tour</button>
+          <button id="take-tour-projects" class="btn btn-secondary" type="button" data-i18n="takeTourProjects">Project tour</button>
+          <button id="take-tour-usage" class="btn btn-secondary" type="button" data-i18n="takeTourUsage">Token tour</button>
+        </div>
+        <h3 class="panel-subhead" data-i18n="settingsData">Data &amp; updates</h3>
+        <div class="row-gap">
+          <button id="leak-test" class="btn btn-secondary" data-i18n="leakTest">Leak test</button>
+          <button id="clean-up" class="btn btn-secondary" data-i18n="cleanUp">Clean up</button>
+          <button id="check-update" class="btn btn-secondary" data-i18n="checkUpdates">Check for updates</button>
+        </div>
+        <p id="cleanup-note" class="note hidden"></p>
+        <p id="update-note" class="note hidden"></p>
+        <div id="update-card" class="update-card hidden">
+          <strong data-i18n="updateCardTitle">Update available</strong>
+          <p id="update-card-body" class="note"></p>
+          <div class="row-gap">
+            <button id="update-install" class="btn btn-primary" data-i18n="updateInstall">Download &amp; install</button>
+            <button id="update-download" class="btn btn-secondary" data-i18n="updateDownload">Release page</button>
+            <button id="update-later" class="btn btn-secondary" data-i18n="updateLater">Later</button>
+            <button id="update-skip" class="btn btn-ghost" data-i18n="updateSkip">Skip this version</button>
+          </div>
+        </div>
+        <p id="startup-error-note" class="note note-warn hidden"></p>
+        <label class="check-row" for="set-check-updates">
+          <input id="set-check-updates" type="checkbox" checked>
+          <span data-i18n="checkUpdatesStartup">Check for updates on startup</span>
+        </label>
+        <label class="check-row" for="set-close-tray">
+          <input id="set-close-tray" type="checkbox">
+          <span data-i18n="closeToTray">Close button hides to tray (instead of quitting)</span>
+        </label>
+        <h3 class="panel-subhead" data-i18n="settingsSecurity">Security</h3>
+        <label class="field-label" for="set-hotkey" data-i18n="hotkeyLabel">Global hotkey: toggle VPN</label>
+        <select id="set-hotkey">
+          <option value="ctrl+alt+v">Ctrl+Alt+V</option>
+          <option value="ctrl+shift+v">Ctrl+Shift+V</option>
+          <option value="alt+v">Alt+V</option>
+          <option value="off" data-i18n="off">Off</option>
+        </select>
+        <div class="row-gap">
+          <button id="backup-export" class="btn btn-secondary" data-i18n="exportBackup">Export backup…</button>
+          <button id="backup-import" class="btn btn-secondary" data-i18n="importBackup">Import backup…</button>
+        </div>
+        <p class="note" data-i18n-html="backupNote">Backups are encrypted with your password (accounts, VPN profiles, settings). Muse sign-in sessions are <strong>not</strong> included — after importing elsewhere you sign in again.</p>
+        <div class="row-gap">
+          <button id="lock-set" class="btn btn-secondary" data-i18n="setAppLock">Set app lock…</button>
+          <button id="lock-now" class="btn btn-ghost hidden" data-i18n="lockNow">Lock now</button>
+        </div>
+        <p class="note" id="lock-note">App lock is off. While locked, account pages are hidden and account traffic is blocked until you unlock.</p>
+        <label class="field-label" for="set-auto-lock" data-i18n="autoLock">Auto-lock after idle</label>
+        <select id="set-auto-lock">
+          <option value="0" data-i18n="never">Never</option>
+          <option value="1" data-i18n="minute1">1 minute</option>
+          <option value="5">5 minutes</option>
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="60">60 minutes</option>
+        </select>
+        <h3 class="panel-subhead" data-i18n="settingsMore">More</h3>
+        <label class="field-label" data-i18n="downloadFolder">Download folder</label>
+        <p class="note" id="download-dir-note"></p>
+        <div class="row-gap">
+          <button id="download-dir-pick" class="btn btn-secondary" data-i18n="chooseFolder">Choose folder…</button>
+          <button id="download-dir-default" class="btn btn-ghost" data-i18n="useDefaultFolder">Use default</button>
+        </div>
+        <label class="check-row" for="set-notifications">
+          <input id="set-notifications" type="checkbox" checked>
+          <span data-i18n="notificationsLabel">System notifications (room messages, route drop/reconnect, update, download finished)</span>
+        </label>
+        <label class="check-row" for="set-notification-sound">
+          <input id="set-notification-sound" type="checkbox">
+          <span data-i18n="notificationSoundLabel">Play a short sound with notifications</span>
+        </label>
+        <p class="note" data-i18n="shortcutsNote">Shortcuts: Ctrl+1…9 switch account, Ctrl+Tab next account, Ctrl+Shift+Tab previous.</p>
+        <p class="note" data-i18n="quotaNote">Quota isn't readable by other apps — session status is shown instead.</p>
+      </details>
+      <div id="warnings"></div>
+      <button type="button" class="note version-note" id="version-note"></button>
+    </section>
+  </aside>
+
+  <main id="main">
+    <div id="banner" class="hidden" role="alert"></div>
+
+    <!-- Room & broadcast: a full page of its own (not the 200px
+         column). Saved rooms, members, tasks and setup sit beside
+         one chat box; narrow windows stack them in reading order. -->
+    <section id="panel-room" class="room-page hidden" data-i18n-aria="roomPanel" aria-label="Room &amp; broadcast">
+      <header class="room-head">
+        <button id="room-back" class="btn btn-secondary" type="button" data-i18n="roomBack">← Accounts</button>
+        <div class="room-head-main">
+          <h2 data-i18n="roomPanel">Room &amp; broadcast</h2>
+          <p class="note room-subtitle" data-i18n="roomSubtitle">Rooms where your agents talk in turns, plus one message to all your On accounts.</p>
+        </div>
+        <button id="room-side-toggle" class="btn btn-secondary" type="button" aria-expanded="true" aria-controls="room-side" data-i18n="roomSideHide">Hide panel</button>
+        <button id="room-tour" class="btn btn-secondary" type="button" data-i18n="takeTourRoom">Room tour</button>
+        <span id="room-conn-pill" class="room-pill" role="status"></span>
+      </header>
+      <p id="room-status" class="note room-status" aria-live="polite"></p>
+      <div class="room-grid">
+        <div class="room-side" id="room-side">
+          <section class="room-card room-card-setup" aria-labelledby="room-step1">
+            <details id="room-setup"><summary><span class="room-step-num">1</span> <span id="room-step1" data-i18n="roomSetupOnce">Setup (once)</span></summary>
+            <p class="note" data-i18n="roomAdvancedNote">Rooms live in your own free Supabase project. Four clicks, once:</p>
+            <h4 class="room-subhead" data-i18n="roomWiz1">1. Create the project</h4>
+            <p class="note" data-i18n="roomWiz1Body">Sign up / sign in → New project.</p>
+            <div class="row-gap"><button id="room-wiz-supabase" class="btn btn-secondary" type="button" data-i18n="roomWizOpenSupabase">Open supabase.com ↗</button></div>
+            <h4 class="room-subhead" data-i18n="roomWiz2">2. Paste the Project URL</h4>
+            <p class="note" data-i18n="roomWiz2Body">In your project: Connect button, or Settings → API Keys.</p>
+            <label class="field-label" for="room-url">Project URL</label>
+            <input id="room-url" type="text" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co">
+            <h4 class="room-subhead" data-i18n="roomWiz3">3. Install the room tables (schema)</h4>
+            <p class="note" data-i18n="roomWiz3Body">Copy the schema, open the SQL Editor, then New query → paste → Run.</p>
+            <div class="row-gap">
+              <button id="room-wiz-copy-schema" class="btn btn-secondary" type="button" data-i18n="roomWizCopySchema">Copy schema.sql</button>
+              <button id="room-wiz-sql" class="btn btn-secondary" type="button" data-i18n="roomWizOpenSql">Open SQL Editor ↗</button>
+            </div>
+            <h4 class="room-subhead" data-i18n="roomWiz4">4. Paste the key, save &amp; test</h4>
+            <p class="note" data-i18n="roomWiz4Body">Settings → API Keys → copy the publishable or anon key.</p>
+            <label class="field-label" for="room-anon" data-i18n="roomAnonLabel">Anon / publishable key</label>
+            <div class="room-key-row">
+              <input id="room-anon" type="password" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…">
+              <button id="room-show-key" class="btn btn-secondary" type="button" data-i18n="roomShow">Show</button>
+            </div>
+            <div class="row-gap">
+              <button id="room-save" class="btn btn-primary" type="button" data-i18n="roomSaveTest">Save &amp; test connection</button>
+              <button id="room-test" class="btn btn-secondary" type="button" data-i18n="roomTest">Test connection</button>
+            </div>
+            <p id="room-save-status" class="note room-save-status" aria-live="polite"></p>
+            </details>
+          </section>
+
+          <section class="room-card room-card-rooms" aria-labelledby="room-step2">
+            <h3 id="room-step2"><span class="room-step-num">2</span> <span data-i18n="roomRoomsTitle">Your rooms</span></h3>
+            <p class="note" data-i18n="roomRoomsHint">Rooms saved on this device. Tap one to open it.</p>
+            <div class="room-notify-box">
+              <h4 class="room-subhead" data-i18n="roomNotifyTitle">🔔 Room notifications</h4>
+              <p class="note" data-i18n="roomNotifyHint">Get a system notification when an agent posts in any room, even one you are not looking at. Clicking it opens that room. The main on/off and sound switches live in Settings.</p>
+              <label class="field-label" for="room-notify-global" data-i18n="roomNotifyGlobalLabel">Notify me about</label>
+              <select id="room-notify-global">
+                <option value="all" data-i18n="roomNotifyAll">All messages</option>
+                <option value="mentions" data-i18n="roomNotifyMentions">Only when I am @mentioned</option>
+                <option value="mute" data-i18n="roomNotifyMute">Mute (no room notifications)</option>
+              </select>
+              <label class="field-label" for="room-notify-sound" data-i18n="roomNotifySoundLabel">Notification sound</label>
+              <div class="room-key-row">
+                <select id="room-notify-sound">
+                  <option value="chime" data-i18n="roomNotifySoundChime">Chime (bright)</option>
+                  <option value="bell" data-i18n="roomNotifySoundBell">Bell (soft ring)</option>
+                  <option value="soft" data-i18n="roomNotifySoundSoft">Soft (low and warm)</option>
+                </select>
+                <button id="room-notify-test" class="btn btn-secondary" type="button" data-i18n="roomNotifyTestSound">▶ Test sound</button>
+              </div>
+              <p class="note" data-i18n="roomNotifyPerRoomHint">Each room below can be quieter than the global choice, never louder.</p>
+            </div>
+            <div id="room-list" class="room-list"></div>
+            <h4 class="room-subhead" data-i18n="roomCreateTitle">Create a new room</h4>
+            <label class="field-label" for="room-new-title" data-i18n="roomNewTitleLabel">Room title (any words you like)</label>
+            <input id="room-new-title" type="text" autocomplete="off" maxlength="200" data-i18n-placeholder="roomNewTitlePlaceholder" placeholder="e.g. Launch team">
+            <label class="field-label" for="room-new-name" data-i18n="roomName">Your name in the room</label>
+            <input id="room-new-name" type="text" autocomplete="off" maxlength="64" data-i18n-placeholder="roomNamePlaceholder" placeholder="e.g. Boss">
+            <label class="field-label" for="room-new-mode" data-i18n="roomMode">Relay mode (who may post)</label>
+            <select id="room-new-mode">
+              <option value="parallel" data-i18n="roomModeParallel">Parallel — everyone answers</option>
+              <option value="chain" data-i18n="roomModeChain">Chain — take turns, one after another</option>
+              <option value="single" data-i18n="roomModeSingle">Single — only one designated member posts</option>
+            </select>
+            <button id="room-create" class="btn btn-primary room-big-btn" type="button" data-i18n="roomCreate">Create room</button>
+            <details id="room-join-advanced"><summary data-i18n="roomJoinAdvanced">Advanced options — join with an invite link</summary>
+            <h4 class="room-subhead" data-i18n="roomJoinLabel">Got an invite link?</h4>
+            <p class="note" data-i18n="roomJoinHint">Paste the whole link you were sent. You join as the name inside the link.</p>
+            <div class="room-key-row">
+              <input id="room-join-link" type="text" autocomplete="off" spellcheck="false" placeholder="musedeck://room?…">
+              <button id="room-join" class="btn btn-secondary" type="button" data-i18n="roomJoin">Join from link</button>
+            </div>
+            </details>
+          </section>
+
+          <section class="room-card room-card-current" aria-labelledby="room-current-heading">
+            <h3 id="room-current-heading"><span class="room-step-num">3</span> <span data-i18n="roomCurrentTitle">Current room</span></h3>
+            <div id="room-current-empty"><p class="note" data-i18n="roomNoActiveRoom">No room is open.</p></div>
+            <div id="room-current-body" class="hidden">
+              <p id="room-current-name" class="room-current-name"></p>
+              <p id="room-current-meta" class="note room-current"></p>
+              <p id="room-turn" class="note"></p>
+              <p id="room-schema-warn" class="room-warn hidden" role="alert"></p>
+              <p id="room-closed-note" class="room-warn hidden" data-i18n="roomClosedNote">This room is closed.</p>
+              <p id="room-owner-note" class="note hidden"></p>
+              <label class="field-label" for="room-rename-input" data-i18n="roomRenameLabel">Room title</label>
+              <div class="room-key-row">
+                <input id="room-rename-input" type="text" autocomplete="off" maxlength="200">
+                <button id="room-rename-btn" class="btn btn-secondary room-owner-only" type="button" data-i18n="roomRenameBtn">Rename room</button>
+              </div>
+              <label class="field-label" for="room-mode" data-i18n="roomMode">Relay mode (who may post)</label>
+              <select id="room-mode" class="room-owner-only">
+                <option value="parallel" data-i18n="roomModeParallel">Parallel — everyone answers</option>
+                <option value="chain" data-i18n="roomModeChain">Chain — take turns, one after another</option>
+                <option value="single" data-i18n="roomModeSingle">Single — only one designated member posts</option>
+              </select>
+              <label class="field-label" for="room-designated" data-i18n="roomDesignated">Designated poster (single mode)</label>
+              <select id="room-designated" class="room-owner-only"></select>
+              <div class="row-gap">
+                <button id="room-mode-apply" class="btn btn-secondary room-owner-only" type="button" data-i18n="roomModeApply">Apply mode</button>
+              </div>
+              <h4 class="room-subhead" data-i18n="roomDangerTitle">Close, leave or delete</h4>
+              <div class="room-danger-row">
+                <button id="room-close-btn" class="btn btn-secondary room-owner-only" type="button" data-i18n="roomCloseBtn">Close room</button>
+                <button id="room-reopen-btn" class="btn btn-secondary room-owner-only hidden" type="button" data-i18n="roomReopenBtn">Reopen room</button>
+                <button id="room-leave-btn" class="btn btn-secondary" type="button" data-i18n="roomLeaveBtn">Leave room</button>
+                <button id="room-delete-btn" class="btn btn-danger room-owner-only" type="button" data-i18n="roomDeleteBtn">Delete room forever</button>
+              </div>
+              <p id="room-leave-note" class="note hidden" data-i18n="roomOwnerCannotLeave">The owner cannot leave their own room.</p>
+            </div>
+          </section>
+
+          <section class="room-card room-card-members" aria-labelledby="room-members-heading">
+            <h3 id="room-members-heading"><span class="room-step-num">4</span> <span data-i18n="roomMembersTitle">Members</span></h3>
+            <p class="note" data-i18n="roomMembersHint">● online now · ○ offline.</p>
+            <div id="room-member-list" class="room-member-list"></div>
+            <h4 class="room-subhead" data-i18n="roomBridgeTitle">Agents from my accounts (no links)</h4>
+            <p class="note" data-i18n="roomBridgeHint">Tick an account and it joins right away.</p>
+            <div id="room-bridge-accounts" class="room-bridge-accounts"></div>
+            <p id="room-bridge-status" class="note" aria-live="polite"></p>
+            <h4 class="room-subhead" data-i18n="roomAiTitle">Add an AI agent (any agent, any model)</h4>
+            <p class="note" data-i18n="roomAiHint">Two ways in: a model endpoint (any OpenAI-compatible endpoint — local, LAN, or cloud), or a full agent that joins by itself.</p>
+            <label class="field-label" for="room-ai-name" data-i18n="roomAiName">AI name in the room</label>
+            <input id="room-ai-name" type="text" autocomplete="off" maxlength="64" placeholder="Robot">
+            <label class="field-label" for="room-ai-path" data-i18n="roomAiPathLabel">How does this AI join?</label>
+            <select id="room-ai-path">
+              <option value="endpoint" data-i18n="roomAiPathEndpoint">Model endpoint (OpenAI-compatible)</option>
+              <option value="agent" data-i18n="roomAiPathAgent">Full agent (joins by itself, e.g. Hermes, Pi, another CLI agent)</option>
+            </select>
+            <p class="note hidden" id="room-ai-agent-hint" data-i18n="roomAiAgentHint">For an agent with its own tools/memory: copy one setup text and paste it into that agent once; it then stands by itself via the roomchat CLI (wait/check).</p>
+            <div id="room-ai-endpoint-fields">
+              <div class="room-preset-row">
+                <button class="mini-btn" type="button" data-ai-preset="local" data-i18n="roomAiPresetLocal">Local (this machine)</button>
+                <button class="mini-btn" type="button" data-ai-preset="lan" data-i18n="roomAiPresetLan">LAN (another machine at home)</button>
+                <button class="mini-btn" type="button" data-ai-preset="cloud" data-i18n="roomAiPresetCloud">Cloud (hosted API)</button>
+              </div>
+              <p class="note" data-i18n="roomAiPresetHint">Presets only fill an example address — change the host/port to yours.</p>
+              <label class="field-label" for="room-ai-endpoint" data-i18n="roomAiEndpoint">Endpoint base URL</label>
+              <input id="room-ai-endpoint" type="text" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:8080/v1">
+              <label class="field-label" for="room-ai-model" data-i18n="roomAiModel">Model</label>
+              <input id="room-ai-model" type="text" autocomplete="off" spellcheck="false" placeholder="model-name">
+              <label class="field-label room-ai-key-label" for="room-ai-key">
+                <input id="room-ai-key" type="checkbox" checked>
+                <span data-i18n="roomAiKeyNeeded">This endpoint needs an API key</span>
+              </label>
+              <p class="note" data-i18n="roomAiKeyHint">Local endpoints often need no key. The key itself is never typed into this app.</p>
+            </div>
+            <button id="room-ai-add" class="btn btn-primary room-big-btn room-owner-only" type="button" data-i18n="roomAiAddBoth">Add + copy setup (standby + backup check)</button>
+            <details id="room-advanced"><summary data-i18n="roomAdvanced">Advanced options — external members by link</summary>
+            <p class="note" data-i18n="roomAdvancedHint">Only for people or agents outside this app.</p>
+            <h4 class="room-subhead" data-i18n="roomAddMember">Add a member</h4>
+            <label class="field-label" for="room-member-name" data-i18n="roomAddMember">Add a member</label>
+            <input id="room-member-name" type="text" autocomplete="off" maxlength="64" class="room-owner-only" data-i18n-placeholder="roomMemberNamePlaceholder" placeholder="Member name">
+            <label class="field-label" for="room-member-role" data-i18n="roomMemberRole">Role</label>
+            <select id="room-member-role" class="room-owner-only">
+              <option value="agent" data-i18n="roomRoleAgentOpt">Agent — can post</option>
+              <option value="observer" data-i18n="roomRoleObserverOpt">Observer — read-only</option>
+            </select>
+            <button id="room-invite-member" class="btn btn-primary room-big-btn room-owner-only" type="button" data-i18n="roomAddMemberBtn">Add member + make link</button>
+            <div id="room-invite-result" class="room-invite-result hidden">
+              <p id="room-invite-title" class="room-invite-title" aria-live="polite"></p>
+              <div class="room-key-row">
+                <input id="room-invite" type="text" autocomplete="off" spellcheck="false" readonly>
+                <button id="room-copy" class="btn btn-primary" type="button" data-i18n="roomCopy">Copy link</button>
+              </div>
+              <p class="note" data-i18n="roomInviteNote">Send this link only to the member it names.</p>
+            </div>
+            </details>
+          </section>
+
+          <section class="room-card room-card-tasks" aria-labelledby="room-tasks-title">
+            <h3 id="room-tasks-title" data-i18n="roomTasks">Task board</h3>
+            <p class="note" data-i18n="roomTasksHint">Shared to-do list for this room.</p>
+            <div id="room-tasks" class="room-tasks"></div>
+            <label class="field-label" for="room-task-input" data-i18n="roomTaskPlaceholder">New task…</label>
+            <input id="room-task-input" type="text" autocomplete="off" maxlength="300" data-i18n-placeholder="roomTaskPlaceholder" placeholder="New task…">
+            <label class="field-label" for="room-task-assignee" data-i18n="roomTaskAssignee">Assigned to</label>
+            <div class="room-key-row">
+              <select id="room-task-assignee"></select>
+              <button id="room-task-add" class="btn btn-secondary" type="button" data-i18n="roomTaskAdd">Add task</button>
+            </div>
+            <p id="room-task-note" class="note hidden" aria-live="polite"></p>
+          </section>
+
+          <section class="room-card room-card-broadcast" aria-labelledby="broadcast-title">
+            <h3 id="broadcast-title" data-i18n="broadcastLabel">Broadcast to all On accounts</h3>
+            <p id="broadcast-count" class="note" aria-live="polite"></p>
+            <textarea id="broadcast-input" rows="3" data-i18n-placeholder="broadcastPlaceholder" placeholder="One message for every On account…"></textarea>
+            <div class="row-gap">
+              <button id="broadcast-send" class="btn btn-primary" type="button" data-i18n="broadcastSend">Broadcast</button>
+              <button id="prompt-save" class="btn btn-secondary" type="button" data-i18n="promptSave">Save as prompt</button>
+            </div>
+            <p id="broadcast-result" class="note" aria-live="polite"></p>
+            <label class="field-label" data-i18n="promptLibrary">Prompt library</label>
+            <div id="prompt-list" class="prompt-list"></div>
+          </section>
+        </div>
+
+        <section class="room-chat-card" aria-labelledby="room-chat-title">
+          <div class="room-chat-head">
+            <div class="room-chat-head-main">
+              <h3 id="room-chat-title"><span class="room-step-num">5</span> <span id="room-chat-title-text" data-i18n="roomStepChat">Room chat</span></h3>
+              <p id="room-members" class="room-members" aria-live="polite"></p>
+            </div>
+          </div>
+          <div id="room-channel-bar" class="room-channel-bar" role="group" aria-label="Room / DM"></div>
+          <div id="room-messages" class="room-messages" aria-live="polite"></div>
+          <p id="room-composer-note" class="note hidden"></p>
+          <div id="room-attach-preview" class="room-attach-preview hidden">
+            <div id="room-attach-thumb" class="room-attach-thumb"></div>
+            <div class="room-attach-meta">
+              <strong id="room-attach-name"></strong>
+              <span id="room-attach-size" class="note"></span>
+              <span class="note" data-i18n="roomMediaCaptionHint">Caption (optional): write it in the message box below, then Send.</span>
+              <progress id="room-attach-progress" class="room-attach-progress hidden" max="100" value="0"></progress>
+              <span id="room-attach-status" class="note" aria-live="polite"></span>
+            </div>
+            <button id="room-attach-remove" class="btn btn-secondary" type="button" data-i18n="roomMediaRemove">Remove</button>
+          </div>
+          <div id="room-quote-chip" class="room-quote-chip hidden">
+            <span id="room-quote-text"></span>
+            <button id="room-quote-cancel" class="mini-btn" type="button" data-i18n="roomReplyCancel">Cancel reply</button>
+          </div>
+          <div class="room-composer">
+            <button id="room-attach" class="btn btn-secondary" type="button" data-i18n="roomAttach">📎 Attach file</button>
+            <input id="room-attach-input" type="file" class="hidden">
+            <textarea id="room-input" rows="1" data-i18n-placeholder="roomInputPlaceholder" placeholder="Message the room… (Enter to send, Shift+Enter for a new line)"></textarea>
+            <button id="room-send" class="btn btn-primary" type="button" data-i18n="roomSend">Send to room</button>
+          </div>
+          <p class="note room-attach-hint hidden" data-i18n="roomAttachHint">Each file max 25 MB (images 8 MB). Bigger file? Ask the agent to put it in a new side chat in its own account and post the side-chat link card here, or put it in Drive and send the link instead. Only room members can see attachments.</p>
+        </section>
+      </div>
+
+      <!-- One confirm/edit modal for every destructive room action:
+           scrollable flex backdrop + margin:auto so the footer
+           buttons can never clip off-screen (see AGENTS.md). -->
+      <div id="room-modal-backdrop" class="room-modal-backdrop hidden">
+        <div class="room-modal" role="dialog" aria-modal="true" aria-labelledby="room-modal-title">
+          <h3 id="room-modal-title"></h3>
+          <p id="room-modal-body" class="note"></p>
+          <div id="room-modal-input-wrap" class="hidden">
+            <label class="field-label" id="room-modal-input-label" for="room-modal-input"></label>
+            <input id="room-modal-input" type="text" autocomplete="off">
+          </div>
+          <div id="room-modal-perm" class="hidden">
+            <label class="field-label" for="room-perm-work-role" data-i18n="roomPermWorkRole">Work role</label>
+            <input id="room-perm-work-role" type="text" autocomplete="off" maxlength="40" list="room-perm-work-role-list">
+            <datalist id="room-perm-work-role-list"></datalist>
+            <p class="note" data-i18n="roomPermWorkRoleHint"></p>
+            <label class="room-perm-check"><input id="room-perm-can-post" type="checkbox"> <span data-i18n="roomPermCanPost">Can post in the room</span></label>
+            <label class="room-perm-check"><input id="room-perm-can-dm" type="checkbox"> <span data-i18n="roomPermCanDm">Can use DM</span></label>
+            <label class="room-perm-check"><input id="room-perm-can-tasks" type="checkbox"> <span data-i18n="roomPermCanTasks">Can add/change tasks</span></label>
+            <label class="room-perm-check"><input id="room-perm-can-media" type="checkbox"> <span data-i18n="roomPermCanMedia">Can send attachments</span></label>
+            <p class="note" data-i18n="roomPermObserverNote"></p>
+          </div>
+          <div class="room-modal-actions">
+            <button id="room-modal-cancel" class="btn btn-secondary" type="button" data-i18n="roomCancel">Cancel</button>
+            <button id="room-modal-confirm" class="btn btn-primary" type="button"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id="view-host">
+      <div id="view-placeholder">
+        <p id="placeholder-title" data-i18n="preparing">Preparing your account…</p>
+        <p id="placeholder-text" data-i18n="oneMoment">One moment.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer id="status-strip">
+    <button id="status-route" class="status-item" type="button"></button>
+    <span class="status-sep" aria-hidden="true">·</span>
+    <span id="status-ip" class="status-item"></span>
+    <span class="status-sep status-hide-narrow" aria-hidden="true">·</span>
+    <span id="status-iso" class="status-item status-hide-narrow"></span>
+    <span class="status-sep status-hide-mid" aria-hidden="true">·</span>
+    <button id="status-ram" class="status-item status-hide-mid" type="button"></button>
+    <span class="status-sep status-hide-mid" aria-hidden="true">·</span>
+    <button id="status-download" class="status-item status-hide-mid" type="button"></button>
+    <span id="status-warnings-wrap" class="hidden">
+      <span class="status-sep" aria-hidden="true">·</span>
+      <button id="status-warnings" class="status-item status-warn" type="button"></button>
+    </span>
+  </footer>
+</div>
+
+<!-- Full-screen sheets: account detail/menu and the decision
+     inbox. Deliberately full-screen (not a partial drawer) so every
+     action stays reachable at narrow widths and large text. -->
+<div id="account-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-inner">
+    <header class="sheet-head">
+      <button id="sheet-close" class="icon-btn" type="button" data-i18n-aria="closeLabel" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3 id="sheet-title"></h3>
+      <span class="sheet-head-spacer" aria-hidden="true"></span>
+    </header>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+</div>
+
+<div id="decision-inbox" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="inbox-title">
+  <div class="sheet-inner">
+    <header class="sheet-head">
+      <button id="inbox-close" class="icon-btn" type="button" data-i18n-aria="closeLabel" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3 id="inbox-title" data-i18n="decisionInbox">Needs your decision</h3>
+      <span class="sheet-head-spacer" aria-hidden="true"></span>
+    </header>
+    <div class="sheet-body">
+      <p class="note sheet-note" data-i18n="decisionInboxNote">Cards Bang Mus Deck did not auto-approve wait here. Trust a site, action type, or chat and matching cards are clicked for you next time; checkout/payment cards are never auto-clicked.</p>
+      <div id="inbox-list" class="inbox-list"></div>
+      <p id="inbox-empty" class="note hidden" data-i18n="decisionInboxEmpty">Nothing needs your decision right now.</p>
+    </div>
+  </div>
+</div>
+
+<div id="modal-backdrop" class="hidden">
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+    <h3 id="modal-title"></h3>
+    <div id="modal-body" tabindex="0"></div>
+    <input id="modal-input" class="hidden" type="text" autocomplete="off">
+    <div class="modal-actions">
+      <button id="modal-cancel" class="btn btn-secondary" data-i18n="cancel">Cancel</button>
+      <button id="modal-extra" class="btn btn-secondary hidden">Extra</button>
+      <button id="modal-ok" class="btn btn-primary">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="lock-screen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <div class="lock-card">
+    <h2 id="lock-title" data-i18n="lockedTitle">Bang Mus Deck is locked</h2>
+    <p class="note" data-i18n="lockedNote">Account pages are hidden and account traffic is blocked until you unlock.</p>
+    <label class="field-label" for="lock-password" data-i18n="passwordPin">Password / PIN</label>
+    <input id="lock-password" type="password" autocomplete="current-password">
+    <p id="lock-error" class="modal-error hidden"></p>
+    <button id="lock-unlock" class="btn btn-primary btn-block" data-i18n="unlock">Unlock</button>
+    <button id="lock-reset" class="btn btn-ghost btn-block" data-i18n="forgotReset">Forgot password? Reset app data…</button>
+  </div>
+</div>
+
+<div id="language-picker" class="hidden" role="dialog" aria-modal="true" aria-labelledby="language-picker-title">
+  <div class="picker-card">
+    <div class="brand-mark picker-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+    <h2 id="language-picker-title">Choose your language</h2>
+    <p class="note" id="language-picker-sub">Pilih bahasamu · You can change this later in App settings.</p>
+    <button id="pick-en" class="picker-btn" type="button"><strong>English</strong><small>Continue in English</small></button>
+    <button id="pick-id" class="picker-btn" type="button"><strong>Bahasa Indonesia</strong><small>Lanjut dalam Bahasa Indonesia</small></button>
+  </div>
+</div>
+
+<div id="tour" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body">
+  <div id="tour-spotlight" aria-hidden="true"></div>
+  <div id="tour-card">
+    <p id="tour-progress" class="tour-progress"></p>
+    <div class="tour-bar"><span id="tour-bar-fill"></span></div>
+    <h3 id="tour-title"></h3>
+    <p id="tour-body"></p>
+    <div class="tour-actions">
+      <button id="tour-skip" class="btn btn-ghost" type="button"></button>
+      <span class="tour-spacer"></span>
+      <button id="tour-back" class="btn btn-secondary" type="button"></button>
+      <button id="tour-next" class="btn btn-primary" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Announcement board (v0.5.0): shown on every launch, closing
+     only hides it for the session; the rail megaphone reopens it.
+     Scrollable flex backdrop + margin:auto card, same anti-clipping
+     pattern as the modal (see AGENTS.md). Content is rendered by
+     main.ts from announcement.ts + i18n.ts in the app language. -->
+<div id="announcement" class="hidden" role="dialog" aria-modal="true" aria-labelledby="announcement-title">
+  <div id="announcement-card">
+    <header class="announcement-head">
+      <div class="announcement-head-main">
+        <h2 id="announcement-title" data-i18n="announcementTitle">Welcome to Bang Mus Deck v0.5.0</h2>
+        <p id="announcement-intro" class="note" data-i18n="announcementIntro"></p>
+      </div>
+      <button id="announcement-close-x" class="icon-btn" type="button" data-i18n-aria="announcementClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div id="announcement-body" tabindex="0"></div>
+    <footer class="announcement-actions">
+      <p class="note announcement-note" data-i18n="announcementEveryLaunchNote"></p>
+      <div class="announcement-buttons">
+        <button id="announcement-join" class="btn announcement-join" type="button" data-i18n="announcementJoinGroup">Join WhatsApp group ↗</button>
+        <button id="announcement-close" class="btn btn-primary" type="button" data-i18n="announcementClose">Close</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div id="toast" class="hidden" role="status"><span id="toast-text"></span><button id="toast-undo" class="hidden" type="button">Undo</button></div>
+<script type="module" src="/src/main.ts"></script>
+<div id="find-bar" class="find-bar hidden"><input id="find-input" type="search"><button id="find-go" class="btn btn-secondary" type="button">Find</button></div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+[package]
+name = "muse-deck"
+version = "0.5.0"
+description = "Many Muse accounts in one lightweight window, with a one-click built-in VPN."
+authors = ["Muse Deck contributors"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/moccalatte/muse-deck"
+
+[lib]
+name = "muse_deck_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["unstable", "tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-notification = "2"
+argon2 = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+sha2 = "0.10"
+aes-gcm = "0.10"
+rand = "0.9"
+# The platform store features are load-bearing: without one, keyring
+# silently uses an in-memory mock store, so the vault key vanishes on
+# every restart and stored profiles become undecryptable (the v0.1.4
+# field bug). windows-native = Windows Credential Manager,
+# apple-native = macOS Keychain, sync-secret-service = Linux Secret
+# Service over D-Bus. Never drop these features.
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
+ureq = { version = "2", features = ["socks-proxy", "tls"] }
+url = "2"
+# SSH tunnel route (optional alternative to WireGuard). Feature flags
+# are load-bearing (see AGENTS.md): "ring" is the crypto backend —
+# the default aws-lc-rs needs a C toolchain/CMake on every CI runner.
+# The cipher/kex/key features cover what current OpenSSH servers
+# offer; dropping one silently breaks logins against some VPS images.
+russh = { version = "0.66", default-features = false, features = ["ring", "flate2", "cipher-aes-cbc", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1"] }
+tokio = { version = "1", features = ["rt", "net", "time", "sync", "io-util"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+tauri = { version = "2", features = ["macos-proxy"] }
+
+[target.'cfg(windows)'.dependencies]
+# Job objects: wireproxy must die with the app, even on crash, or an
+# orphaned sidecar keeps wireproxy.exe locked and the next installer
+# fails with "Error opening file for writing" (v0.1.6 field bug).
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security", "Win32_System_Diagnostics_ToolHelp", "Win32_System_ProcessStatus"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

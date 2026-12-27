@@ -1,0 +1,29 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/binaries/wireproxy-*
+src-tauri/binaries/xray-*
+src-tauri/gen/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Android (android/)
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+*.jks
+*.keystore
+keystore.properties
+__pycache__/
+
+# Release artifacts downloaded into the repo root
+*.apk
+*.aab
+*.dmg
+*.AppImage
+SHA256SUMS.txt

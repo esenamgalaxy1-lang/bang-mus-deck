@@ -1,0 +1,370 @@
+diff -ruN github-review/muse-deck-moccalatte/index.html bang-mus-deck-src/index.html
+--- github-review/muse-deck-moccalatte/index.html	2026-12-27 10:03:50.216703489 +0000
++++ bang-mus-deck-src/index.html	2026-12-27 10:12:53.916687571 +0000
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<title>Muse Deck</title>
++<title>Bang Mus Deck</title>
+ <link rel="stylesheet" href="/src/styles.css">
+ </head>
+ <body>
+@@ -53,7 +53,7 @@
+ 
+   <header id="topbar">
+     <button id="drawer-toggle" class="icon-btn" type="button" aria-expanded="true" aria-controls="sidebar" data-i18n-aria="menuLabel" data-i18n-title="menuLabel" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+-    <span class="app-name">Muse Deck</span>
++    <span class="app-name">Bang Mus Deck</span>
+     <button id="ip-chip" class="ip-chip" data-i18n-title="ipChipTitle" title="Click to re-check the public IP">…</button>
+     <div class="nav-btns">
+       <button id="nav-back" class="icon-btn" data-i18n-aria="back" data-i18n-title="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+@@ -694,7 +694,7 @@
+       <span class="sheet-head-spacer" aria-hidden="true"></span>
+     </header>
+     <div class="sheet-body">
+-      <p class="note sheet-note" data-i18n="decisionInboxNote">Cards Muse Deck did not auto-approve wait here. Trust a site, action type, or chat and matching cards are clicked for you next time; checkout/payment cards are never auto-clicked.</p>
++      <p class="note sheet-note" data-i18n="decisionInboxNote">Cards Bang Mus Deck did not auto-approve wait here. Trust a site, action type, or chat and matching cards are clicked for you next time; checkout/payment cards are never auto-clicked.</p>
+       <div id="inbox-list" class="inbox-list"></div>
+       <p id="inbox-empty" class="note hidden" data-i18n="decisionInboxEmpty">Nothing needs your decision right now.</p>
+     </div>
+@@ -716,7 +716,7 @@
+ 
+ <div id="lock-screen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+   <div class="lock-card">
+-    <h2 id="lock-title" data-i18n="lockedTitle">Muse Deck is locked</h2>
++    <h2 id="lock-title" data-i18n="lockedTitle">Bang Mus Deck is locked</h2>
+     <p class="note" data-i18n="lockedNote">Account pages are hidden and account traffic is blocked until you unlock.</p>
+     <label class="field-label" for="lock-password" data-i18n="passwordPin">Password / PIN</label>
+     <input id="lock-password" type="password" autocomplete="current-password">
+@@ -761,7 +761,7 @@
+   <div id="announcement-card">
+     <header class="announcement-head">
+       <div class="announcement-head-main">
+-        <h2 id="announcement-title" data-i18n="announcementTitle">Welcome to Muse Deck v0.5.0</h2>
++        <h2 id="announcement-title" data-i18n="announcementTitle">Welcome to Bang Mus Deck v0.5.0</h2>
+         <p id="announcement-intro" class="note" data-i18n="announcementIntro"></p>
+       </div>
+       <button id="announcement-close-x" class="icon-btn" type="button" data-i18n-aria="announcementClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+diff -ruN github-review/muse-deck-moccalatte/src/i18n.ts bang-mus-deck-src/src/i18n.ts
+--- github-review/muse-deck-moccalatte/src/i18n.ts	2026-12-27 10:03:50.237539618 +0000
++++ bang-mus-deck-src/src/i18n.ts	2026-12-27 10:12:58.239457624 +0000
+@@ -69,7 +69,7 @@
+   roomJoinHint: { en: "Paste the whole link you were sent. You join as the name inside the link.", id: "Tempel link utuh yang dikirim ke kamu. Kamu gabung sebagai nama di dalam link itu." },
+   roomJoin: { en: "Join from link", id: "Gabung dari link" },
+   roomJoined: { en: "✓ Joined room “{title}” as {name}.", id: "✓ Sudah gabung room “{title}” sebagai {name}." },
+-  roomBadInvite: { en: "That does not look like a Muse Deck invite link (musedeck://room?…). Paste the whole link.", id: "Itu tidak kelihatan seperti link undangan Muse Deck (musedeck://room?…). Tempel link-nya utuh." },
++  roomBadInvite: { en: "That does not look like a Bang Mus Deck invite link (musedeck://room?…). Paste the whole link.", id: "Itu tidak kelihatan seperti link undangan Bang Mus Deck (musedeck://room?…). Tempel link-nya utuh." },
+   roomNeedSupabase: { en: "Fill in the Supabase URL + anon key in step 1, then Save.", id: "Isi URL + anon key Supabase di langkah 1, lalu Simpan." },
+   roomBadName: { en: "Names may use letters, numbers, dot, dash and underscore (max 64), no spaces.", id: "Nama boleh huruf, angka, titik, strip dan underscore (maks 64), tanpa spasi." },
+   roomNameRequired: { en: "Write your name in the room first (letters/numbers, no spaces).", id: "Tulis dulu namamu di room (huruf/angka, tanpa spasi)." },
+@@ -326,7 +326,7 @@
+   roomImportPostFail: { en: "✗ Import stopped at {done}/{total}: {error}. Press the import button again to continue — messages already posted will not repeat.", id: "✗ Impor berhenti di {done}/{total}: {error}. Tekan tombol impor lagi untuk melanjutkan — pesan yang sudah terposting tidak akan dobel." },
+   roomImportBlocked: { en: "Open a room where you can post first (not observer, not closed), then import into it.", id: "Buka dulu room tempat kamu bisa posting (bukan observer, tidak tertutup), lalu impor ke room itu." },
+   roomImportRoomSuffix: { en: " from room “{room}”", id: " dari room “{room}”" },
+-  roomImportBad: { en: "That file is not a Muse Deck room export (.json or .md from the Export room buttons). Nothing was imported.", id: "File itu bukan ekspor room Muse Deck (.json atau .md dari tombol Ekspor room). Tidak ada yang diimpor." },
++  roomImportBad: { en: "That file is not a Bang Mus Deck room export (.json or .md from the Export room buttons). Nothing was imported.", id: "File itu bukan ekspor room Bang Mus Deck (.json atau .md dari tombol Ekspor room). Tidak ada yang diimpor." },
+   roomImportEmpty: { en: "That file has no messages in it. Nothing was imported.", id: "File itu tidak berisi pesan. Tidak ada yang diimpor." },
+   roomImportTooBig: { en: "That file is too big (max 25 MB). Nothing was imported.", id: "File itu terlalu besar (maks 25 MB). Tidak ada yang diimpor." },
+   roomImportClose: { en: "Close preview", id: "Tutup preview" },
+@@ -626,7 +626,7 @@
+   preparing: { en: "Preparing your account…", id: "Menyiapkan akunmu…" },
+   oneMoment: { en: "One moment.", id: "Sebentar ya." },
+   cancel: { en: "Cancel", id: "Batal" },
+-  lockedTitle: { en: "Muse Deck is locked", id: "Muse Deck terkunci" },
++  lockedTitle: { en: "Bang Mus Deck is locked", id: "Bang Mus Deck terkunci" },
+   lockedNote: {
+     en: "Account pages are hidden and account traffic is blocked until you unlock.",
+     id: "Halaman akun disembunyikan dan trafik akun diblokir sampai kamu membuka kuncinya.",
+@@ -722,7 +722,7 @@
+   errTooLarge: { en: "That is too large. Pick something smaller, then try again.", id: "Itu terlalu besar. Pilih yang lebih kecil, lalu coba lagi." },
+   errLimit: { en: "That list is full. Remove something first, then try again.", id: "Daftar itu sudah penuh. Hapus sesuatu dulu, lalu coba lagi." },
+   errCancelled: { en: "Cancelled. Nothing was changed.", id: "Dibatalkan. Tidak ada yang berubah." },
+-  errLocked: { en: "Muse Deck is locked. Unlock it first, then try again.", id: "Muse Deck terkunci. Buka kuncinya dulu, lalu coba lagi." },
++  errLocked: { en: "Bang Mus Deck is locked. Unlock it first, then try again.", id: "Bang Mus Deck terkunci. Buka kuncinya dulu, lalu coba lagi." },
+   errCorrupt: { en: "That stored data looks damaged and cannot be used. Remove it and set it up again.", id: "Data tersimpan itu kelihatan rusak dan tidak bisa dipakai. Hapus, lalu atur ulang." },
+   errUnsupported: { en: "That is not supported here yet.", id: "Itu belum didukung di sini." },
+   errInProgress: { en: "That is already in progress. Wait a moment, then check again.", id: "Itu sudah sedang berjalan. Tunggu sebentar, lalu cek lagi." },
+@@ -733,7 +733,7 @@
+   errPage: { en: "That page could not be opened. Try again in a moment.", id: "Halaman itu tidak bisa dibuka. Coba lagi sebentar lagi." },
+   errRoute: { en: "The route could not start. Check the profile or proxy settings, then try again.", id: "Rutenya tidak bisa mulai. Cek pengaturan profil atau proxy-nya, lalu coba lagi." },
+   errUpdate: { en: "The update did not finish. Check your connection, then try again.", id: "Update-nya tidak selesai. Cek koneksimu, lalu coba lagi." },
+-  errKeychain: { en: "Secure storage on this device is not available right now. Try again, or restart Muse Deck.", id: "Penyimpanan aman di perangkat ini sedang tidak tersedia. Coba lagi, atau restart Muse Deck." },
++  errKeychain: { en: "Secure storage on this device is not available right now. Try again, or restart Bang Mus Deck.", id: "Penyimpanan aman di perangkat ini sedang tidak tersedia. Coba lagi, atau restart Bang Mus Deck." },
+   errServer: { en: "The server hit a problem. Wait a moment, then try again.", id: "Servernya bermasalah. Tunggu sebentar, lalu coba lagi." },
+   errTooMany: { en: "Too many tries in a row. Wait a moment, then try again.", id: "Terlalu banyak percobaan beruntun. Tunggu sebentar, lalu coba lagi." },
+   errCouldNot: { en: "That did not work. Try again in a moment.", id: "Itu tidak berhasil. Coba lagi sebentar lagi." },
+@@ -744,11 +744,11 @@
+   // toast events (plainBackendText): the backend sends English,
+   // sometimes with a path or raw detail attached; these keep the
+   // meaning (and any safe number/name) in the UI language.
+-  msgLockedRoute: { en: "Muse Deck is locked. Unlock it to restore the route.", id: "Muse Deck terkunci. Buka kuncinya untuk memulihkan rute." },
++  msgLockedRoute: { en: "Bang Mus Deck is locked. Unlock it to restore the route.", id: "Bang Mus Deck terkunci. Buka kuncinya untuk memulihkan rute." },
+   msgReconnectingAttempt: { en: "Reconnecting automatically (try {attempt} of {total})… Account traffic stays blocked until the new IP is verified.", id: "Menyambung ulang otomatis (percobaan {attempt} dari {total})… Trafik akun tetap diblokir sampai IP baru terverifikasi." },
+   msgReconnectGaveUp: { en: "Automatic reconnect gave up after {total} tries. Account traffic stays blocked so nothing leaks on your real IP. Try again or switch to Direct.", id: "Sambungan ulang otomatis menyerah setelah {total} percobaan. Trafik akun tetap diblokir supaya tidak ada yang bocor lewat IP aslimu. Coba lagi atau beralih ke Direct." },
+   msgStartupDetails: { en: "Something failed while starting. Details were saved to a file you can attach when reporting this.", id: "Ada yang gagal saat aplikasi mulai. Detailnya disimpan ke file yang bisa kamu lampirkan saat melaporkan ini." },
+-  warnStoredDefaults: { en: "A stored settings file was damaged or could not be read. It was backed up, and Muse Deck started from defaults.", id: "File pengaturan tersimpan rusak atau tidak bisa dibaca. File itu sudah di-backup, dan Muse Deck mulai dari pengaturan bawaan." },
++  warnStoredDefaults: { en: "A stored settings file was damaged or could not be read. It was backed up, and Bang Mus Deck started from defaults.", id: "File pengaturan tersimpan rusak atau tidak bisa dibaca. File itu sudah di-backup, dan Bang Mus Deck mulai dari pengaturan bawaan." },
+   toastDownloaded: { en: "Downloaded: {name}", id: "Terunduh: {name}" },
+   toastDownloadedPlain: { en: "Download finished.", id: "Unduhan selesai." },
+   toastDownloadFolderFallback: { en: "Your chosen download folder is unavailable, so this file goes to the default Downloads folder.", id: "Folder unduhan pilihanmu tidak tersedia, jadi file ini masuk ke folder Downloads bawaan." },
+@@ -773,8 +773,8 @@
+     id: "Buka panduan resmi {name}",
+   },
+   confPrivateKeyNote: {
+-    en: "A .conf file contains your private key — treat it like a password. Muse Deck stores it encrypted with your OS keychain and never sends it anywhere except your VPN server.",
+-    id: "File .conf berisi private key-mu — perlakukan seperti password. Muse Deck menyimpannya terenkripsi dengan keychain OS dan tidak pernah mengirimnya ke mana pun kecuali server VPN-mu.",
++    en: "A .conf file contains your private key — treat it like a password. Bang Mus Deck stores it encrypted with your OS keychain and never sends it anywhere except your VPN server.",
++    id: "File .conf berisi private key-mu — perlakukan seperti password. Bang Mus Deck menyimpannya terenkripsi dengan keychain OS dan tidak pernah mengirimnya ke mana pun kecuali server VPN-mu.",
+   },
+   importProfileTitle: { en: "Import a VPN profile", id: "Impor profil VPN" },
+   reimportTitle: { en: "Re-import “{name}”", id: "Impor ulang “{name}”" },
+@@ -885,8 +885,8 @@
+   wrongPasswordDelay: { en: "Wrong password. Wait {seconds}s, then try again.", id: "Password salah. Tunggu {seconds} detik, lalu coba lagi." },
+   lockWaitDelay: { en: "Too many wrong tries. Wait {seconds}s, then try again.", id: "Terlalu banyak percobaan salah. Tunggu {seconds} detik, lalu coba lagi." },
+   resetConfirm1: {
+-    en: "Reset app data? This deletes accounts, VPN profiles and settings from Muse Deck. There is no undo. You will need to re-import your .conf files and sign in again.",
+-    id: "Reset data aplikasi? Ini menghapus akun, profil VPN, dan pengaturan dari Muse Deck. Tidak bisa dibatalkan. Kamu harus impor ulang file .conf dan login lagi.",
++    en: "Reset app data? This deletes accounts, VPN profiles and settings from Bang Mus Deck. There is no undo. You will need to re-import your .conf files and sign in again.",
++    id: "Reset data aplikasi? Ini menghapus akun, profil VPN, dan pengaturan dari Bang Mus Deck. Tidak bisa dibatalkan. Kamu harus impor ulang file .conf dan login lagi.",
+   },
+   resetConfirm2: { en: "Really reset everything?", id: "Benar-benar reset semuanya?" },
+   noMediaDecisions: {
+@@ -935,7 +935,7 @@
+   tourSkip: { en: "Skip tour", id: "Lewati panduan" },
+   tourDone: { en: "Done", id: "Selesai" },
+   tourStepOf: { en: "Step {n} of {total}", id: "Langkah {n} dari {total}" },
+-  tourWelcomeTitle: { en: "Welcome to Muse Deck", id: "Selamat datang di Muse Deck" },
++  tourWelcomeTitle: { en: "Welcome to Bang Mus Deck", id: "Selamat datang di Bang Mus Deck" },
+   tourWelcomeBody: {
+     en: "Many Muse accounts in one window, each signed in separately, with a built-in VPN that changes every account's IP with one click. This tour also covers weekly tokens, Projects and Rooms — skip any time, replay one part later from App, backup & lock.",
+     id: "Banyak akun Muse dalam satu jendela, masing-masing login terpisah, dengan VPN bawaan yang mengubah IP semua akun sekali klik. Panduan ini juga membahas token mingguan, Project, dan Room — lewati kapan saja, putar lagi satu bagian nanti dari Aplikasi, backup & kunci.",
+@@ -1070,8 +1070,8 @@
+   routeInUse: { en: "In use", id: "Sedang dipakai" },
+   deleteAltTitle: { en: "Delete this route profile?", id: "Hapus profil jalur ini?" },
+   deleteAltBody: {
+-    en: "“{name}” and its stored login/link will be removed from this device. If it is the active route, Muse Deck switches to Direct.",
+-    id: "“{name}” dan login/link tersimpannya akan dihapus dari perangkat ini. Kalau sedang jadi jalur aktif, Muse Deck beralih ke Direct.",
++    en: "“{name}” and its stored login/link will be removed from this device. If it is the active route, Bang Mus Deck switches to Direct.",
++    id: "“{name}” dan login/link tersimpannya akan dihapus dari perangkat ini. Kalau sedang jadi jalur aktif, Bang Mus Deck beralih ke Direct.",
+   },
+   hostKeyFingerprint: { en: "Host key", id: "Host key" },
+   hostKeyNotYet: {
+@@ -1092,8 +1092,8 @@
+   accountEmail: { en: "E-mail", id: "Email" },
+   emailTitle: { en: "Sign-in e-mail for “{name}”", id: "Email masuk untuk “{name}”" },
+   emailBody: {
+-    en: "Muse Deck can fill this e-mail into the muse.ai sign-in form for this account. Only the e-mail field is filled, the form is never submitted for you, and a Muse password is never stored.",
+-    id: "Muse Deck bisa mengisikan email ini ke formulir masuk muse.ai untuk akun ini. Hanya kolom email yang diisi, formulir tidak pernah dikirimkan untukmu, dan password Muse tidak pernah disimpan.",
++    en: "Bang Mus Deck can fill this e-mail into the muse.ai sign-in form for this account. Only the e-mail field is filled, the form is never submitted for you, and a Muse password is never stored.",
++    id: "Bang Mus Deck bisa mengisikan email ini ke formulir masuk muse.ai untuk akun ini. Hanya kolom email yang diisi, formulir tidak pernah dikirimkan untukmu, dan password Muse tidak pernah disimpan.",
+   },
+   emailAutofillToggle: {
+     en: "Fill this e-mail on the sign-in screen",
+@@ -1106,8 +1106,8 @@
+   tidyAccounts: { en: "Tidy up", id: "Rapikan" },
+   tidyTitle: { en: "Tidy up accounts", id: "Rapikan akun" },
+   tidyNote: {
+-    en: "Possible duplicates share the same e-mail or name. “May need sign-in” is a guess from the last page seen — Muse Deck cannot verify a session without opening the account, so nothing here deletes anything by itself.",
+-    id: "Kemungkinan duplikat berbagi email atau nama yang sama. “Mungkin perlu masuk lagi” hanya tebakan dari halaman terakhir yang terlihat — Muse Deck tidak bisa membuktikan sesi tanpa membuka akunnya, jadi tidak ada yang terhapus sendiri di sini.",
++    en: "Possible duplicates share the same e-mail or name. “May need sign-in” is a guess from the last page seen — Bang Mus Deck cannot verify a session without opening the account, so nothing here deletes anything by itself.",
++    id: "Kemungkinan duplikat berbagi email atau nama yang sama. “Mungkin perlu masuk lagi” hanya tebakan dari halaman terakhir yang terlihat — Bang Mus Deck tidak bisa membuktikan sesi tanpa membuka akunnya, jadi tidak ada yang terhapus sendiri di sini.",
+   },
+   tidyAllGood: {
+     en: "Nothing looks duplicated or stale.",
+@@ -1129,8 +1129,8 @@
+   // Update card
+   updateCardTitle: { en: "Update available", id: "Pembaruan tersedia" },
+   updateCardBody: {
+-    en: "Muse Deck {version} is out. Download & install verifies the official checksum, installs, and restarts the app. Nothing installs by itself.",
+-    id: "Muse Deck {version} sudah rilis. Unduh & pasang akan mencocokkan checksum resmi, memasang, lalu membuka ulang aplikasi. Tidak ada yang terpasang sendiri.",
++    en: "Bang Mus Deck {version} is out. Download & install verifies the official checksum, installs, and restarts the app. Nothing installs by itself.",
++    id: "Bang Mus Deck {version} sudah rilis. Unduh & pasang akan mencocokkan checksum resmi, memasang, lalu membuka ulang aplikasi. Tidak ada yang terpasang sendiri.",
+   },
+   updateInstall: { en: "Download & install", id: "Unduh & pasang" },
+   updateInstalling: {
+@@ -1319,7 +1319,7 @@
+   newSideChat: { en: "+ New side chat", id: "+ Side chat baru" },
+   pasteLink: { en: "Paste link…", id: "Tempel link…" },
+   newSideChatTitle: { en: "New side chat in “{name}”", id: "Side chat baru di “{name}”" },
+-  newSideChatBody: { en: "Pick the account. Muse Deck opens its new-chat page; send your first message there and the chat is saved into this project by itself — no link to copy. Please do not open an old chat while waiting, or that one gets saved instead.", id: "Pilih akunnya. Muse Deck membuka halaman chat baru akun itu; kirim pesan pertamamu di sana dan chat-nya tersimpan ke project ini sendiri — tanpa menyalin link. Jangan buka chat lama selagi menunggu, nanti chat itu yang tersimpan." },
++  newSideChatBody: { en: "Pick the account. Bang Mus Deck opens its new-chat page; send your first message there and the chat is saved into this project by itself — no link to copy. Please do not open an old chat while waiting, or that one gets saved instead.", id: "Pilih akunnya. Bang Mus Deck membuka halaman chat baru akun itu; kirim pesan pertamamu di sana dan chat-nya tersimpan ke project ini sendiri — tanpa menyalin link. Jangan buka chat lama selagi menunggu, nanti chat itu yang tersimpan." },
+   newSideChatAccount: { en: "Account", id: "Akun" },
+   newSideChatTitleLabel: { en: "Title (optional — you can rename it later)", id: "Judul (opsional — bisa diganti nanti)" },
+   newSideChatStart: { en: "Open new chat", id: "Buka chat baru" },
+@@ -1443,7 +1443,7 @@
+   // only hides it for the session (see announcement.ts). The
+   // Android twin copy lives in AnnouncementBoard.kt; keep in sync.
+   announcementOpen: { en: "What's new in v0.5.0", id: "Yang baru di v0.5.0" },
+-  announcementTitle: { en: "Welcome to Muse Deck v0.5.0", id: "Selamat datang di Muse Deck v0.5.0" },
++  announcementTitle: { en: "Welcome to Bang Mus Deck v0.5.0", id: "Selamat datang di Bang Mus Deck v0.5.0" },
+   announcementIntro: {
+     en: "A big release since v0.4.0 — rooms grew up, Projects got organised, and approvals need less babysitting. Everything new is below.",
+     id: "Rilis besar sejak v0.4.0 — room makin matang, Project makin rapi, dan persetujuan tidak perlu dijaga terus. Semua yang baru ada di bawah ini.",
+@@ -1535,14 +1535,14 @@
+   announcementSectionOpenSource: { en: "Open source, free, bring your own", id: "Open source, gratis, bawa sendiri" },
+   announcementBringYourOwnTitle: { en: "Your VPN config, your Supabase", id: "Config VPN kamu, Supabase kamu" },
+   announcementBringYourOwnBody: {
+-    en: "Muse Deck is open source and free. Nothing is bundled or hosted for you: bring your own VPN config (e.g. a WireGuard .conf from your provider) and your own free Supabase project for rooms. Your accounts, configs and room data stay yours, on your device and your project.",
+-    id: "Muse Deck itu open source dan gratis. Tidak ada yang dibundel atau di-hosting untukmu: bawa config VPN kamu sendiri (mis. .conf WireGuard dari provider-mu) dan project Supabase gratis kamu sendiri untuk room. Akun, config, dan data room kamu tetap milikmu, di perangkat dan project kamu.",
++    en: "Bang Mus Deck is open source and free. Nothing is bundled or hosted for you: bring your own VPN config (e.g. a WireGuard .conf from your provider) and your own free Supabase project for rooms. Your accounts, configs and room data stay yours, on your device and your project.",
++    id: "Bang Mus Deck itu open source dan gratis. Tidak ada yang dibundel atau di-hosting untukmu: bawa config VPN kamu sendiri (mis. .conf WireGuard dari provider-mu) dan project Supabase gratis kamu sendiri untuk room. Akun, config, dan data room kamu tetap milikmu, di perangkat dan project kamu.",
+   },
+   announcementJoinGroup: { en: "Join WhatsApp group ↗", id: "Gabung grup WhatsApp ↗" },
+   announcementClose: { en: "Close", id: "Tutup" },
+   announcementEveryLaunchNote: {
+-    en: "This board shows every time you open Muse Deck v0.5.0. Closing it only hides it for now — reopen it any time with the megaphone button in the left rail.",
+-    id: "Papan ini tampil tiap kamu membuka Muse Deck v0.5.0. Menutupnya hanya menyembunyikan untuk sekarang — buka lagi kapan saja lewat tombol megafon di rail kiri.",
++    en: "This board shows every time you open Bang Mus Deck v0.5.0. Closing it only hides it for now — reopen it any time with the megaphone button in the left rail.",
++    id: "Papan ini tampil tiap kamu membuka Bang Mus Deck v0.5.0. Menutupnya hanya menyembunyikan untuk sekarang — buka lagi kapan saja lewat tombol megafon di rail kiri.",
+   },
+   tourOfferToast: {
+     en: "New here? Take the tour in App, backup & lock — or set your app language there.",
+@@ -1640,8 +1640,8 @@
+   },
+   decisionInbox: { en: "Needs your decision", id: "Perlu keputusanmu" },
+   decisionInboxNote: {
+-    en: "Cards Muse Deck did not auto-approve wait here. Trust a site, action type, or chat and matching cards are clicked for you next time; checkout/payment cards are never auto-clicked.",
+-    id: "Kartu yang tidak di-auto-approve Muse Deck menunggu di sini. Percaya satu situs, jenis aksi, atau chat dan kartu yang cocok berikutnya diklikkan untukmu; kartu checkout/pembayaran tidak pernah di-auto-klik.",
++    en: "Cards Bang Mus Deck did not auto-approve wait here. Trust a site, action type, or chat and matching cards are clicked for you next time; checkout/payment cards are never auto-clicked.",
++    id: "Kartu yang tidak di-auto-approve Bang Mus Deck menunggu di sini. Percaya satu situs, jenis aksi, atau chat dan kartu yang cocok berikutnya diklikkan untukmu; kartu checkout/pembayaran tidak pernah di-auto-klik.",
+   },
+   decisionInboxEmpty: {
+     en: "Nothing needs your decision right now.",
+@@ -1708,8 +1708,8 @@
+     id: "Nyalakan auto-approve untuk {name}?",
+   },
+   autoApproveWarningBody: {
+-    en: "Muse Deck will click Allow on muse.ai approval cards for this account — only when the site, action type, or chat is on this account's trust list. Unknown cards are never clicked; they wait in the decision inbox for your one-tap trust choice. Checkout, purchase, payment, order, and price cards are never auto-clicked, even when trusted.\n\nDetection reads the approval card on the page and can misread it — a trusted card could do more than its text suggests. Every auto-click is logged in this account's sheet, where you can review it, remove trust, or turn this off at any time. Only turn this on for an account where you accept that risk.",
+-    id: "Muse Deck akan mengklik Allow pada kartu persetujuan muse.ai untuk akun ini — hanya bila situs, jenis aksi, atau chat-nya ada di daftar percaya akun ini. Kartu tak dikenal tidak pernah diklik; kartu itu menunggu di kotak keputusan untuk pilihan percaya sekali ketuk darimu. Kartu checkout, pembelian, pembayaran, order, dan harga tidak pernah di-auto-klik, walau dipercaya.\n\nDeteksi membaca kartu persetujuan di halaman dan bisa salah baca — kartu yang dipercaya bisa melakukan lebih dari yang teksnya tunjukkan. Setiap auto-klik tercatat di sheet akun ini, tempat kamu bisa meninjaunya, mencabut kepercayaan, atau mematikan fitur ini kapan saja. Nyalakan hanya untuk akun yang risikonya kamu terima.",
++    en: "Bang Mus Deck will click Allow on muse.ai approval cards for this account — only when the site, action type, or chat is on this account's trust list. Unknown cards are never clicked; they wait in the decision inbox for your one-tap trust choice. Checkout, purchase, payment, order, and price cards are never auto-clicked, even when trusted.\n\nDetection reads the approval card on the page and can misread it — a trusted card could do more than its text suggests. Every auto-click is logged in this account's sheet, where you can review it, remove trust, or turn this off at any time. Only turn this on for an account where you accept that risk.",
++    id: "Bang Mus Deck akan mengklik Allow pada kartu persetujuan muse.ai untuk akun ini — hanya bila situs, jenis aksi, atau chat-nya ada di daftar percaya akun ini. Kartu tak dikenal tidak pernah diklik; kartu itu menunggu di kotak keputusan untuk pilihan percaya sekali ketuk darimu. Kartu checkout, pembelian, pembayaran, order, dan harga tidak pernah di-auto-klik, walau dipercaya.\n\nDeteksi membaca kartu persetujuan di halaman dan bisa salah baca — kartu yang dipercaya bisa melakukan lebih dari yang teksnya tunjukkan. Setiap auto-klik tercatat di sheet akun ini, tempat kamu bisa meninjaunya, mencabut kepercayaan, atau mematikan fitur ini kapan saja. Nyalakan hanya untuk akun yang risikonya kamu terima.",
+   },
+   autoApproveWarningConfirm: {
+     en: "I understand — turn it on",
+diff -ruN github-review/muse-deck-moccalatte/src/main.ts bang-mus-deck-src/src/main.ts
+--- github-review/muse-deck-moccalatte/src/main.ts	2026-12-27 10:03:50.239799159 +0000
++++ bang-mus-deck-src/src/main.ts	2026-12-27 10:12:53.926577924 +0000
+@@ -1420,7 +1420,7 @@
+   const langSelect = $<HTMLSelectElement>("set-ui-language");
+   if (force || document.activeElement !== langSelect) langSelect.value = lang;
+   applyTheme(snap.theme);
+-  $("version-note").textContent = `Muse Deck v${snap.version} · Rust + Tauri`;
++  $("version-note").textContent = `Bang Mus Deck v${snap.version} · Rust + Tauri`;
+   $("version-note").title = t("diagnosticsTitle");
+ 
+   const dot = $("route-dot");
+@@ -1968,7 +1968,7 @@
+ function showDiagnostics() {
+   const snap = snapshot;
+   const lines = [
+-    `Muse Deck v${snap?.version ?? "?"}`,
++    `Bang Mus Deck v${snap?.version ?? "?"}`,
+     `Route: ${snap?.route.kind ?? "?"} · phase: ${snap?.phase ?? "?"}`,
+     `Accounts: ${snap?.accounts.length ?? 0} · VPN profiles: ${snap?.profiles.length ?? 0} · alt profiles: ${snap?.altProfiles.length ?? 0}`,
+     `Startup error file: ${snap?.startupErrorFile ?? "none"}`,
+diff -ruN github-review/muse-deck-moccalatte/src/providers.ts bang-mus-deck-src/src/providers.ts
+--- github-review/muse-deck-moccalatte/src/providers.ts	2026-12-27 10:03:50.240837387 +0000
++++ bang-mus-deck-src/src/providers.ts	2026-12-27 10:12:53.928933259 +0000
+@@ -294,9 +294,9 @@
+     status: "openvpn-only",
+     guideUrl: "https://www.expressvpn.com/support/vpn-setup/manual-config-for-windows-with-openvpn/",
+     steps: [],
+-    note: "ExpressVPN does not offer manual WireGuard configs — manual setup is OpenVPN (.ovpn) only, and WireGuard exists only inside its own apps. Muse Deck cannot import .ovpn yet (OpenVPN engine is on the roadmap). Workaround: run the ExpressVPN app with split tunneling set to route only Muse Deck, and leave Muse Deck on Direct.",
++    note: "ExpressVPN does not offer manual WireGuard configs — manual setup is OpenVPN (.ovpn) only, and WireGuard exists only inside its own apps. Bang Mus Deck cannot import .ovpn yet (OpenVPN engine is on the roadmap). Workaround: run the ExpressVPN app with split tunneling set to route only Bang Mus Deck, and leave Bang Mus Deck on Direct.",
+     stepsId: [],
+-    noteId: "ExpressVPN tidak menyediakan config WireGuard manual — setup manualnya hanya OpenVPN (.ovpn), dan WireGuard hanya ada di aplikasi mereka sendiri. Muse Deck belum bisa mengimpor .ovpn (mesin OpenVPN masih ada di roadmap). Cara lain: jalankan aplikasi ExpressVPN dengan split tunneling yang hanya mengarahkan Muse Deck, dan biarkan Muse Deck tetap di Direct.",
++    noteId: "ExpressVPN tidak menyediakan config WireGuard manual — setup manualnya hanya OpenVPN (.ovpn), dan WireGuard hanya ada di aplikasi mereka sendiri. Bang Mus Deck belum bisa mengimpor .ovpn (mesin OpenVPN masih ada di roadmap). Cara lain: jalankan aplikasi ExpressVPN dengan split tunneling yang hanya mengarahkan Bang Mus Deck, dan biarkan Bang Mus Deck tetap di Direct.",
+   },
+   {
+     id: "pia",
+@@ -304,9 +304,9 @@
+     status: "openvpn-only",
+     guideUrl: "https://www.privateinternetaccess.com/blog/set-up-vpn-android/",
+     steps: [],
+-    note: "PIA does not provide standalone WireGuard configuration files for manual setup. Workaround: run the PIA app with split tunneling for Muse Deck only, and leave Muse Deck on Direct.",
++    note: "PIA does not provide standalone WireGuard configuration files for manual setup. Workaround: run the PIA app with split tunneling for Bang Mus Deck only, and leave Bang Mus Deck on Direct.",
+     stepsId: [],
+-    noteId: "PIA tidak menyediakan file konfigurasi WireGuard terpisah untuk setup manual. Cara lain: jalankan aplikasi PIA dengan split tunneling khusus untuk Muse Deck saja, dan biarkan Muse Deck tetap di Direct.",
++    noteId: "PIA tidak menyediakan file konfigurasi WireGuard terpisah untuk setup manual. Cara lain: jalankan aplikasi PIA dengan split tunneling khusus untuk Bang Mus Deck saja, dan biarkan Bang Mus Deck tetap di Direct.",
+   },
+   {
+     id: "hma",
+diff -ruN github-review/muse-deck-moccalatte/src/styles.css bang-mus-deck-src/src/styles.css
+--- github-review/muse-deck-moccalatte/src/styles.css	2026-12-27 10:03:50.243436356 +0000
++++ bang-mus-deck-src/src/styles.css	2026-12-27 10:13:06.521457945 +0000
+@@ -7,12 +7,13 @@
+ :root {
+   --canvas: #f5f5f7;
+   --surface: #ffffff;
++  --sidebar: rgba(245, 245, 247, 0.82);
+   --ink: #1d1d1f;
+-  --ink-2: rgba(0, 0, 0, 0.60);
++  --ink-2: #86868b;
+   --ink-3: rgba(0, 0, 0, 0.40);
+-  --accent: #0071e3;
+-  --accent-link: #0066cc;
+-  --hairline: rgba(0, 0, 0, 0.08);
++  --accent: #007aff;
++  --accent-link: #007aff;
++  --hairline: #e5e5ea;
+   --fill: rgba(120, 120, 128, 0.12);
+   --success: #34c759;
+   --warning: #ff9500;
+@@ -24,11 +25,12 @@
+ html[data-theme="dark"] {
+   --canvas: #000000;
+   --surface: #1c1c1e;
++  --sidebar: #000000;
+   --ink: #f5f5f7;
+   --ink-2: rgba(245, 245, 247, 0.65);
+   --ink-3: rgba(245, 245, 247, 0.40);
+-  --accent: #2997ff;
+-  --accent-link: #2997ff;
++  --accent: #0a84ff;
++  --accent-link: #0a84ff;
+   --hairline: rgba(255, 255, 255, 0.14);
+   --fill: rgba(120, 120, 128, 0.24);
+   --shadow-card: none;
+@@ -87,7 +89,9 @@
+ #rail {
+   display: flex; flex-direction: column; align-items: center;
+   gap: 4px; padding: 8px 0;
+-  background: var(--canvas);
++  background: var(--sidebar);
++  backdrop-filter: blur(20px) saturate(180%);
++  -webkit-backdrop-filter: blur(20px) saturate(180%);
+   border-right: 1px solid var(--hairline);
+   z-index: 41;
+ }
+@@ -174,7 +178,9 @@
+ /* ---------- panel column (200px) ---------- */
+ #sidebar {
+   display: flex; flex-direction: column; min-height: 0; min-width: 0;
+-  background: var(--canvas);
++  background: var(--sidebar);
++  backdrop-filter: blur(20px) saturate(180%);
++  -webkit-backdrop-filter: blur(20px) saturate(180%);
+   border-right: 1px solid var(--hairline);
+ }
+ .panel {
+diff -ruN github-review/muse-deck-moccalatte/src-tauri/src/store.rs bang-mus-deck-src/src-tauri/src/store.rs
+--- github-review/muse-deck-moccalatte/src-tauri/src/store.rs	2026-12-27 10:03:50.235815531 +0000
++++ bang-mus-deck-src/src-tauri/src/store.rs	2026-12-27 10:13:06.510457945 +0000
+@@ -486,7 +486,7 @@
+             selected_profile_id: None,
+             route: RoutePref::Direct,
+             previous_non_direct_route: None,
+-            theme: "auto".to_string(),
++            theme: "light".to_string(),
+             isolation: IsolationSettings::default(),
+             zoom: 1.0,
+             check_updates: true,
+diff -ruN github-review/muse-deck-moccalatte/src-tauri/tauri.conf.json bang-mus-deck-src/src-tauri/tauri.conf.json
+--- github-review/muse-deck-moccalatte/src-tauri/tauri.conf.json	2026-12-27 10:03:50.236863413 +0000
++++ bang-mus-deck-src/src-tauri/tauri.conf.json	2026-12-27 10:12:53.910703661 +0000
+@@ -1 +1 @@
+-{"$schema":"https://schema.tauri.app/config/2","app":{"security":{"csp":"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src ipc: http://ipc.localhost https: http://localhost:* http://127.0.0.1:*"},"windows":[]},"build":{"beforeBuildCommand":"npm run build","beforeDevCommand":"npm run dev","devUrl":"http://localhost:1420","frontendDist":"../dist"},"bundle":{"active":true,"category":"Utility","externalBin":["binaries/wireproxy","binaries/xray"],"icon":["icons/32x32.png","icons/128x128.png","icons/128x128@2x.png","icons/icon.icns","icons/icon.ico"],"license":"MIT","licenseFile":"../LICENSE","linux":{"deb":{"depends":["libwebkit2gtk-4.1-0","libgtk-3-0"]}},"longDescription":"Muse Deck keeps several muse.ai accounts signed in side by side, each in its own isolated browser profile, and routes the whole app through a built-in WireGuard VPN with a single toggle. Your system IP and other apps are untouched.","macOS":{"minimumSystemVersion":"14.0"},"shortDescription":"Many Muse accounts, one window, one-click VPN.","targets":"all","windows":{"nsis":{"installMode":"currentUser","installerHooks":"windows/installer-hooks.nsh"},"webviewInstallMode":{"type":"downloadBootstrapper"}}},"identifier":"app.musedeck.desktop","productName":"Muse Deck","version":"0.5.0"}
+\ No newline at end of file
++{"$schema":"https://schema.tauri.app/config/2","app":{"security":{"csp":"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src ipc: http://ipc.localhost https: http://localhost:* http://127.0.0.1:*"},"windows":[]},"build":{"beforeBuildCommand":"npm run build","beforeDevCommand":"npm run dev","devUrl":"http://localhost:1420","frontendDist":"../dist"},"bundle":{"active":true,"category":"Utility","externalBin":["binaries/wireproxy","binaries/xray"],"icon":["icons/32x32.png","icons/128x128.png","icons/128x128@2x.png","icons/icon.icns","icons/icon.ico"],"license":"MIT","licenseFile":"../LICENSE","linux":{"deb":{"depends":["libwebkit2gtk-4.1-0","libgtk-3-0"]}},"longDescription":"Bang Mus Deck keeps several muse.ai accounts signed in side by side, each in its own isolated browser profile, and routes the whole app through a built-in WireGuard VPN with a single toggle. Your system IP and other apps are untouched.","macOS":{"minimumSystemVersion":"14.0"},"shortDescription":"Many Muse accounts, one window, one-click VPN.","targets":"all","windows":{"nsis":{"installMode":"currentUser","installerHooks":"windows/installer-hooks.nsh"},"webviewInstallMode":{"type":"downloadBootstrapper"}}},"identifier":"app.musedeck.desktop","productName":"Bang Mus Deck","version":"0.5.0"}
+\ No newline at end of file
