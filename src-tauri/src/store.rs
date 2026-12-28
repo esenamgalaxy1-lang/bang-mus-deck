@@ -222,6 +222,14 @@ pub struct State {
     /// absent in older state files, which get the dialog too.
     #[serde(default = "default_true")]
     pub download_save_as: bool,
+    /// Launch behaviour: when the app opens, connect the selected
+    /// WireGuard profile's VPN on its own and start with every
+    /// account asleep (no account page loads until the user wakes
+    /// it). On by default — absent in older state files, which get
+    /// the behaviour too. Needs a selected profile; without one the
+    /// stored route and sleep states are restored as before.
+    #[serde(default = "default_true")]
+    pub vpn_autostart: bool,
     /// System notifications for app events (route drop/reconnect,
     /// update available, download finished). Never chat content.
     #[serde(default = "default_true")]
@@ -511,6 +519,7 @@ impl Default for State {
             skipped_update_version: None,
             download_dir: None,
             download_save_as: true,
+            vpn_autostart: true,
             notifications_enabled: true,
             notification_sound: true,
             sidebar_open: true,

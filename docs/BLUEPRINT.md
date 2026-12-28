@@ -85,6 +85,14 @@ non-Blocked modes; Blocked refuses it like everything else.
 
 ## Route change sequence (fail-closed)
 
+Launch behaviour (Settings, `vpn_autostart`, on by default): when a
+WireGuard profile is selected, startup connects the VPN on its own
+(the initial route is forced to VPN, whatever route was stored) and
+every account is put to sleep first, so no account page loads until
+the user wakes it — by then the route is already verified. Without
+a selected profile, startup restores the stored route and sleep
+states as below.
+
 1. Persist the desired route (startup must restore and block on it).
 2. Phase → Connecting; forwarder → Blocked (all connections refused,
    live ones aborted); account pages hidden.

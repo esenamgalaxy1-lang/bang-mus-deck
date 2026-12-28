@@ -450,6 +450,7 @@ struct Snapshot {
     startup_error_file: Option<String>,
     download_dir: Option<String>,
     download_save_as: bool,
+    vpn_autostart: bool,
     notifications_enabled: bool,
     notification_sound: bool,
     sidebar_open: bool,
@@ -1051,6 +1052,7 @@ fn snapshot(app: &AppHandle) -> Snapshot {
             .map(|p| p.to_string_lossy().to_string()),
         download_dir: store.state.download_dir.clone(),
         download_save_as: store.state.download_save_as,
+        vpn_autostart: store.state.vpn_autostart,
         notifications_enabled: store.state.notifications_enabled,
         notification_sound: store.state.notification_sound,
         sidebar_open: store.state.sidebar_open,
@@ -5776,6 +5778,18 @@ async fn set_download_save_as(app: AppHandle, enabled: bool) -> Result<Snapshot,
 }
 
 #[tauri::command]
+async fn set_vpn_autostart(app: AppHandle, enabled: bool) -> Result<Snapshot, String> {
+    {
+        let state = app.state::<AppState>();
+        let mut store = state.store.lock().unwrap();
+        store.state.vpn_autostart = enabled;
+        store.save_state()?;
+    }
+    emit_state(&app);
+    Ok(snapshot(&app))
+}
+
+#[tauri::command]
 async fn set_download_dir(app: AppHandle, path: Option<String>) -> Result<Snapshot, String> {
     // Validate now, not at download time: an unusable folder used
     // to be accepted, shown in settings, then silently bypassed.
@@ -8011,7 +8025,32 @@ pub fn run() {
                 store.state.accounts.push(account);
                 let _ = store.save_state();
             }
-            let initial_route = store.state.route.clone();
+            // Launch behaviour (Settings, on by default): the VPN
+            // connects on its own when the app opens, and every
+            // account starts asleep — no account page loads or
+            // connects until the user wakes it, and by then the
+            // route is already up (fail-closed covers the gap).
+            // Needs a selected WireGuard profile; without one the
+            // stored route and sleep states restore as before.
+            let vpn_autostart_ready = store.state.vpn_autostart
+                && store.state.selected_profile_id.as_ref().is_some_and(|id| {
+                    store.state.profiles.iter().any(|p| &p.id == id)
+                });
+            let initial_route = if vpn_autostart_ready {
+                let mut changed = false;
+                for account in &mut store.state.accounts {
+                    if !account.sleeping {
+                        account.sleeping = true;
+                        changed = true;
+                    }
+                }
+                if changed {
+                    let _ = store.save_state();
+                }
+                RoutePref::Vpn
+            } else {
+                store.state.route.clone()
+            };
             let start_locked = store.state.lock_enabled && store.state.lock_hash.is_some();
             let initial_hotkey = store.state.hotkey.clone();
             let initial_ui_lang = ui_lang(&store);
@@ -8295,6 +8334,7 @@ pub fn run() {
             write_room_saved_file,
             save_download_as,
             set_download_save_as,
+            set_vpn_autostart,
             set_download_dir,
             set_notification_settings,
             send_notification,

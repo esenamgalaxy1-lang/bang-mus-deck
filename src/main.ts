@@ -197,6 +197,7 @@ interface Snapshot {
   startupErrorFile: string | null;
   downloadDir: string | null;
   downloadSaveAs: boolean;
+  vpnAutostart: boolean;
   notificationsEnabled: boolean;
   notificationSound: boolean;
   sidebarOpen: boolean;
@@ -1774,6 +1775,7 @@ function render(snap: Snapshot, force = false) {
 
   renderAltProfiles(snap);
   setChecked("set-download-save-as", snap.downloadSaveAs);
+  setChecked("set-vpn-autostart", snap.vpnAutostart);
   $("download-dir-note").textContent = snap.downloadDir ?? t("downloadFolderDefault");
   // Tour forces the sidebar open locally; a snapshot must not
   // slam it shut mid-tour (spotlight would point at nothing).
@@ -4754,6 +4756,7 @@ function renderAccountSheet() {
     </div>
     <div class="sheet-group">
       ${actionRow("open", t("openAccount"), "sheet-action-primary")}
+      ${actionRow("rename", t("rename"))}
       ${actionRow("pin", pinned ? t("unpinAccount") : t("pinAccount"))}
       ${actionRow("sleep", account.sleeping ? t("wakeAccount") : t("sleepAccount"))}
       ${actionRow("move-folder", t("moveToFolder"))}
@@ -4775,7 +4778,6 @@ function renderAccountSheet() {
     <div class="sheet-group">
       ${actionRow("email", t("accountEmail"))}
       ${actionRow("cookie", t("cookieButton"))}
-      ${actionRow("rename", t("rename"))}
       ${actionRow("clear", t("clearProfileData"))}
       ${actionRow("delete", t("delete"), "sheet-action-danger")}
     </div>`;
@@ -4884,10 +4886,15 @@ function renderAccountSheet() {
       okLabel: t("save"),
       onOk: async (value) => {
         if (!value.trim()) throw t("nameRequired");
-        await invoke("rename_account", {
-          accountId: target.id,
-          name: value.trim(),
-        });
+        // Render the returned snapshot directly instead of only
+        // waiting for the state-changed event, so the new name is
+        // visible in the sidebar the moment the dialog closes.
+        render(
+          await invoke<Snapshot>("rename_account", {
+            accountId: target.id,
+            name: value.trim(),
+          }),
+        );
       },
     });
   });
@@ -5517,6 +5524,18 @@ function wireEvents() {
       try {
         render(await invoke<Snapshot>("set_download_save_as", {
           enabled: $<HTMLInputElement>("set-download-save-as").checked,
+        }));
+      } catch (error) {
+        fail(error);
+        if (snapshot) render(snapshot, true);
+      }
+    });
+  });
+  $("set-vpn-autostart").addEventListener("change", () => {
+    void serializeSettings(async () => {
+      try {
+        render(await invoke<Snapshot>("set_vpn_autostart", {
+          enabled: $<HTMLInputElement>("set-vpn-autostart").checked,
         }));
       } catch (error) {
         fail(error);

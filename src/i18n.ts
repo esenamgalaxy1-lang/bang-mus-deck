@@ -1207,6 +1207,7 @@ const STRINGS: Record<string, { en: string; id: string }> = {
     id: "Cookie tersimpan dihapus dari perangkat ini dan akun ini.",
   },
   downloadSaveAsLabel: { en: "Ask where to save each download (Save As dialog with the real file name)", id: "Tanya tempat menyimpan setiap unduhan (popup Simpan Sebagai dengan nama file asli)" },
+  vpnAutostartLabel: { en: "When the app opens, connect the VPN automatically and start with all accounts asleep", id: "Saat aplikasi dibuka, nyalakan VPN otomatis dan mulai dengan semua akun tidur" },
   downloadFolder: { en: "Download folder", id: "Folder unduhan" },
   downloadFolderDefault: {
     en: "System Downloads folder",
