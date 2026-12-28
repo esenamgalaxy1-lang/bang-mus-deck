@@ -18265,12 +18265,12 @@ class MainActivity : AppCompatActivity() {
         container.addView(
             label(
                 s(
-                    "Papan ini tampil tiap kamu membuka Muse Deck " +
+                    "Papan ini tampil tiap kamu membuka Bang Mus Deck " +
                         "v0.5.0. Menutupnya hanya menyembunyikan " +
                         "untuk sekarang — buka lagi kapan saja " +
                         "lewat tombol ✨ di atas tab Chat.",
-                    "This board shows every time you open Muse " +
-                        "Deck v0.5.0. Closing it only hides it " +
+                    "This board shows every time you open Bang Mus Deck " +
+                        "v0.5.0. Closing it only hides it " +
                         "for now — reopen it any time with the " +
                         "✨ button above the Chat tab."
                 ),
@@ -18280,8 +18280,8 @@ class MainActivity : AppCompatActivity() {
         val dialog = AlertDialog.Builder(this)
             .setTitle(
                 s(
-                    "Selamat datang di Muse Deck v0.5.0",
-                    "Welcome to Muse Deck v0.5.0"
+                    "Selamat datang di Bang Mus Deck v0.5.0",
+                    "Welcome to Bang Mus Deck v0.5.0"
                 )
             )
             .setView(ScrollView(this).apply { addView(container) })

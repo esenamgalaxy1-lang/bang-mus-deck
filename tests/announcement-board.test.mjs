@@ -82,7 +82,7 @@ ok("every board string has EN + ID copy (desktop i18n)");
 
 // The required content, in both languages, on both platforms.
 const phrases = [
-  "Welcome to Muse Deck v0.5.0", "Selamat datang di Muse Deck v0.5.0",
+  "Welcome to Bang Mus Deck v0.5.0", "Selamat datang di Bang Mus Deck v0.5.0",
   "Both-active", "both-active",
   "DMs, roles & permissions", "DM, role & izin",
   "Commander (komandan)", "Komandan (commander)",
@@ -102,8 +102,8 @@ const phrases = [
   "your own VPN config", "config VPN kamu sendiri",
   "free Supabase project", "project Supabase gratis",
   "Join WhatsApp group", "Gabung grup WhatsApp",
-  "every time you open Muse",
-  "tiap kamu membuka Muse Deck",
+  "every time you open Bang Mus Deck",
+  "tiap kamu membuka Bang Mus Deck",
 ];
 for (const phrase of phrases) {
   assert.ok(i18n.includes(phrase), `desktop copy: ${phrase}`);
