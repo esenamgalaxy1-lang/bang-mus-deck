@@ -552,6 +552,12 @@ fn sniff(head: &[u8]) -> Option<Kind> {
             return Some(kind("json", "document", &[]));
         }
     }
+    // Markup that matched nothing above (an XML feed, a stray
+    // fragment) stays unknown: it is not plain text, and calling it
+    // `.txt` would rename files the user never asked us to guess at.
+    if text.starts_with(b"<") {
+        return None;
+    }
     // Markdown has no magic bytes, but Muse prompt downloads are
     // Markdown text: without this they were "unknown" and landed
     // as `.bin`. A heading/title or several Markdown markers are
