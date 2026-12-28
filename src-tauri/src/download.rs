@@ -880,8 +880,7 @@ pub fn move_parked_download(id: &str, target: &Path) -> Result<PathBuf, String> 
     let dir = target
         .parent()
         .ok_or_else(|| "That save location cannot be used.".to_string())?;
-    std::fs::create_dir_all(dir)
-        .map_err(|e| format!("Could not save the file there: {e}"))?;
+    std::fs::create_dir_all(dir).map_err(|e| format!("Could not save the file there: {e}"))?;
     if source != target {
         move_file(&source, target)?;
     }
@@ -914,10 +913,8 @@ fn move_file(source: &Path, target: &Path) -> Result<(), String> {
             return Ok(());
         }
     }
-    std::fs::copy(source, target)
-        .map_err(|e| format!("Could not save the file there: {e}"))?;
-    std::fs::remove_file(source)
-        .map_err(|e| format!("Could not finish saving the file: {e}"))
+    std::fs::copy(source, target).map_err(|e| format!("Could not save the file there: {e}"))?;
+    std::fs::remove_file(source).map_err(|e| format!("Could not finish saving the file: {e}"))
 }
 
 #[cfg(test)]
@@ -1072,9 +1069,15 @@ mod tests {
             "holiday.png"
         );
         // Already right (including alias): keep.
-        assert_eq!(final_name("holiday.png", png, "20261218-074752", None), None);
+        assert_eq!(
+            final_name("holiday.png", png, "20261218-074752", None),
+            None
+        );
         let jpg = sniff(&[0xFF, 0xD8, 0xFF]);
-        assert_eq!(final_name("holiday.jpeg", jpg, "20261218-074752", None), None);
+        assert_eq!(
+            final_name("holiday.jpeg", jpg, "20261218-074752", None),
+            None
+        );
         // Unknown contents: meaningful names stay, generic ones get dated.
         assert_eq!(final_name("notes.bin", None, "20261218-074752", None), None);
         assert_eq!(
@@ -1085,13 +1088,7 @@ mod tests {
         // download.bin takes the prompt's own title and `.md`.
         let md = sniff(b"# Judul Prompt\n\nIsi prompt.");
         assert_eq!(
-            final_name(
-                "download.bin",
-                md,
-                "20261218-074752",
-                Some("Judul Prompt")
-            )
-            .unwrap(),
+            final_name("download.bin", md, "20261218-074752", Some("Judul Prompt")).unwrap(),
             "Judul Prompt.md"
         );
         assert_eq!(
@@ -1099,7 +1096,12 @@ mod tests {
             "Judul Prompt.md"
         );
         assert_eq!(
-            final_name("Judul Prompt.md", md, "20261218-074752", Some("Judul Prompt")),
+            final_name(
+                "Judul Prompt.md",
+                md,
+                "20261218-074752",
+                Some("Judul Prompt")
+            ),
             None
         );
     }

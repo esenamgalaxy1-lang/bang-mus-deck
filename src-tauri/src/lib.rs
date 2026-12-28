@@ -5701,9 +5701,7 @@ async fn save_download_as(
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_else(|| "download".to_string());
-    let extension = staged
-        .extension()
-        .map(|e| e.to_string_lossy().to_string());
+    let extension = staged.extension().map(|e| e.to_string_lossy().to_string());
     let initial_dir = {
         let state = app.state::<AppState>();
         let store = state.store.lock().unwrap();
@@ -5745,13 +5743,14 @@ async fn save_download_as(
     let saved_extension = saved
         .extension()
         .map(|e| e.to_string_lossy().to_ascii_lowercase())
-        .filter(|e| {
-            !e.is_empty()
-                && e.len() <= 10
-                && e.chars().all(|c| c.is_ascii_alphanumeric())
-        })
+        .filter(|e| !e.is_empty() && e.len() <= 10 && e.chars().all(|c| c.is_ascii_alphanumeric()))
         .unwrap_or_default();
-    record_activity(&app, "download-done", account_id.as_deref(), &saved_extension);
+    record_activity(
+        &app,
+        "download-done",
+        account_id.as_deref(),
+        &saved_extension,
+    );
     emit_state(&app);
     toast(&app, &format!("Downloaded to {}", saved.display()));
     notify(
@@ -8033,9 +8032,11 @@ pub fn run() {
             // Needs a selected WireGuard profile; without one the
             // stored route and sleep states restore as before.
             let vpn_autostart_ready = store.state.vpn_autostart
-                && store.state.selected_profile_id.as_ref().is_some_and(|id| {
-                    store.state.profiles.iter().any(|p| &p.id == id)
-                });
+                && store
+                    .state
+                    .selected_profile_id
+                    .as_ref()
+                    .is_some_and(|id| store.state.profiles.iter().any(|p| &p.id == id));
             let initial_route = if vpn_autostart_ready {
                 let mut changed = false;
                 for account in &mut store.state.accounts {
