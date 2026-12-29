@@ -380,6 +380,22 @@ class MainActivity : AppCompatActivity() {
     // generic dated name instead of its real one.
     private val pendingDownloadNames =
         java.util.concurrent.ConcurrentHashMap<String, String>()
+    // blob:/data: downloads can be started twice for one tap: once by
+    // the injected click script (BlobDownloadBridge.grab) and once by
+    // the WebView download listener, on WebView versions that fire it
+    // at all. First starter wins; the other sees the URL here and
+    // stands down. Entries are pruned by age on every check.
+    private val recentDownloadStarts =
+        java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** True when this URL was already started within the window. */
+    private fun downloadAlreadyStarted(url: String): Boolean {
+        val now = System.currentTimeMillis()
+        recentDownloadStarts.entries.removeAll {
+            now - it.value > 10_000L
+        }
+        return recentDownloadStarts.putIfAbsent(url, now) != null
+    }
     // "Simpan & bagikan" (long-press) menempel pada download itu
     // sendiri (parameter share), bukan bendera global: download lain
     // yang selesai duluan tidak boleh ikut ter-share.
@@ -17342,7 +17358,7 @@ class MainActivity : AppCompatActivity() {
         // Blob downloads: the page can only stream bytes for a
         // pending id the native download listener just created.
         web.addJavascriptInterface(
-            BlobDownloadBridge(), "MuseDeckDownload"
+            BlobDownloadBridge(accountId), "MuseDeckDownload"
         )
         if (!isPopup) {
             // Auto-approve: bridge terikat akun WebView ini;
@@ -19638,10 +19654,43 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Receives blob: download bytes streamed from the page. Only ids
-     * created by [DeckDownloadListener] are accepted, in order, with
-     * a size cap; the page cannot start a save on its own.
+     * created by [DeckDownloadListener] or by a page click forwarded
+     * through [BlobDownloadBridge.grab] are accepted, in order, with
+     * a size cap; an arbitrary page script cannot start a save on
+     * its own.
      */
-    private inner class BlobDownloadBridge {
+    private inner class BlobDownloadBridge(
+        private val accountId: String
+    ) {
+        /**
+         * Starts a blob:/data: download straight from the page click
+         * that created it. Many WebView versions never fire the
+         * download listener for blob: URLs, so waiting for the
+         * listener made those downloads silently do nothing; the
+         * injected click script forwards the tap here instead. Only
+         * URLs the page itself could already read can be grabbed,
+         * the bytes still land through the normal sniff/name/save
+         * path, and a URL the native listener already started is
+         * skipped (see recentDownloadStarts).
+         */
+        @JavascriptInterface
+        fun grab(url: String, fileName: String) {
+            if (url.length > 4096) return
+            if (!url.startsWith("blob:") && !url.startsWith("data:")) {
+                return
+            }
+            if (pendingBlobDownloads.size >= 4) return
+            if (downloadAlreadyStarted(url)) return
+            val name = fileName.take(255).ifBlank { null }
+            runOnUiThread {
+                if (url.startsWith("blob:")) {
+                    startBlobDownload(accountId, url, name, null)
+                } else {
+                    startDataDownload(url, name, null)
+                }
+            }
+        }
+
         @JavascriptInterface
         fun name(url: String, fileName: String) {
             // Halaman mana pun bisa memanggil bridge ini: batasi
@@ -19787,10 +19836,18 @@ class MainActivity : AppCompatActivity() {
                 ?: contentDispositionFileName(contentDisposition)
                 ?: URLUtil.guessFileName(url, contentDisposition, mimetype)
             when {
-                url.startsWith("blob:") ->
-                    startBlobDownload(accountId, url, suggested, mimetype)
-                url.startsWith("data:") ->
-                    startDataDownload(url, suggested, mimetype)
+                url.startsWith("blob:") -> {
+                    // The injected click script may have started this
+                    // same URL already (see BlobDownloadBridge.grab).
+                    if (!downloadAlreadyStarted(url)) {
+                        startBlobDownload(accountId, url, suggested, mimetype)
+                    }
+                }
+                url.startsWith("data:") -> {
+                    if (!downloadAlreadyStarted(url)) {
+                        startDataDownload(url, suggested, mimetype)
+                    }
+                }
                 url.startsWith("http://") || url.startsWith("https://") -> {
                     if (vpnState.blocked) {
                         // Fail-closed: no traffic while the route is
@@ -19874,27 +19931,54 @@ class MainActivity : AppCompatActivity() {
               fetch(${org.json.JSONObject.quote(blobUrl)})
                 .then(function(r) { return r.blob(); })
                 .then(function(blob) {
-                  var reader = blob.stream().getReader();
                   var seq = 0;
-                  function pump() {
-                    reader.read().then(function(res) {
-                      if (res.done) {
+                  function emit(bytes) {
+                    var bin = '';
+                    for (var i = 0; i < bytes.length; i += 8192) {
+                      bin += String.fromCharCode.apply(null,
+                        bytes.subarray(i, i + 8192));
+                    }
+                    MuseDeckDownload.chunk(id, seq++, btoa(bin));
+                  }
+                  if (typeof blob.stream === 'function') {
+                    var reader = blob.stream().getReader();
+                    function pump() {
+                      reader.read().then(function(res) {
+                        if (res.done) {
+                          MuseDeckDownload.done(id, blob.size, seq);
+                          return;
+                        }
+                        emit(res.value);
+                        pump();
+                      }).catch(function(e) {
+                        MuseDeckDownload.fail(id, String(e));
+                      });
+                    }
+                    pump();
+                  } else {
+                    // Older WebViews have no Blob.stream(): read
+                    // the blob back in slices via FileReader.
+                    var offset = 0;
+                    var STEP = 262144;
+                    function step() {
+                      if (offset >= blob.size) {
                         MuseDeckDownload.done(id, blob.size, seq);
                         return;
                       }
-                      var bytes = res.value;
-                      var bin = '';
-                      for (var i = 0; i < bytes.length; i += 8192) {
-                        bin += String.fromCharCode.apply(null,
-                          bytes.subarray(i, i + 8192));
-                      }
-                      MuseDeckDownload.chunk(id, seq++, btoa(bin));
-                      pump();
-                    }).catch(function(e) {
-                      MuseDeckDownload.fail(id, String(e));
-                    });
+                      var fr = new FileReader();
+                      fr.onload = function() {
+                        emit(new Uint8Array(fr.result));
+                        offset += STEP;
+                        step();
+                      };
+                      fr.onerror = function() {
+                        MuseDeckDownload.fail(id, 'filereader');
+                      };
+                      fr.readAsArrayBuffer(
+                        blob.slice(offset, offset + STEP));
+                    }
+                    step();
                   }
-                  pump();
                 })
                 .catch(function(e) {
                   MuseDeckDownload.fail(id, String(e));
@@ -23074,7 +23158,7 @@ class MainActivity : AppCompatActivity() {
             }
             val connection = (java.net.URL(currentUrl).openConnection()
                 as java.net.HttpURLConnection).apply {
-                connectTimeout = 15_000
+                connectTimeout = 30_000
                 readTimeout = 120_000
                 instanceFollowRedirects = false
                 setRequestProperty("User-Agent", userAgent ?: "")
@@ -24187,20 +24271,47 @@ class MainActivity : AppCompatActivity() {
 
         // Records the `download` attribute filename for the URL a
         // click is about to download; the native listener pairs it
-        // back up by URL. Names are sanitised natively.
+        // back up by URL. Names are sanitised natively. For blob:
+        // and data: URLs the tap is also forwarded to
+        // BlobDownloadBridge.grab: many WebView versions never fire
+        // the download listener for those schemes, so without this
+        // the download silently does nothing. Native dedupes by URL,
+        // so a tap still saves exactly once. Programmatic anchor
+        // clicks (how pages usually trigger blob downloads) are
+        // covered by patching HTMLAnchorElement.prototype.click.
         private const val DOWNLOAD_NAME_CAPTURE_SCRIPT = """
             (function() {
               if (window.__museDeckDownloadNames) return;
               window.__museDeckDownloadNames = true;
+              function isBlobOrData(u) {
+                return !!u && (u.indexOf('blob:') === 0 ||
+                  u.indexOf('data:') === 0);
+              }
               document.addEventListener('click', function(e) {
                 var a = e.target && e.target.closest
-                  ? e.target.closest('a[download]') : null;
-                if (a && a.href && a.download) {
+                  ? e.target.closest('a') : null;
+                if (!a || !a.href) return;
+                if (a.download) {
                   try {
                     MuseDeckDownload.name(a.href, a.download);
                   } catch (err) {}
                 }
+                if (e.isTrusted && isBlobOrData(a.href)) {
+                  try {
+                    MuseDeckDownload.grab(a.href, a.download || '');
+                  } catch (err) {}
+                }
               }, true);
+              var origClick = HTMLAnchorElement.prototype.click;
+              HTMLAnchorElement.prototype.click = function() {
+                if (isBlobOrData(this.href) && this.download) {
+                  try {
+                    MuseDeckDownload.name(this.href, this.download);
+                    MuseDeckDownload.grab(this.href, this.download);
+                  } catch (err) {}
+                }
+                return origClick.apply(this, arguments);
+              };
             })();
         """
 
